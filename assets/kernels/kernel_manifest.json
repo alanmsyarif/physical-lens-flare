@@ -1,0 +1,175 @@
+{
+  "schema_version": "1.0",
+  "optical_prescription": "50mm f/1.4 Double-Gauss stopped to f/4.0, 9-blade curved iris",
+  "color_space": "Linear Rec.709 / sRGB (D65 white-balanced, scene-referred float32 OpenEXR)",
+  "kernel_origin_convention": "Exact geometric center (W//2, H//2) matching Blender 5 FFT convolution",
+  "additive_energy_model": {
+    "formula": "I_out = I_scene + scale * Convolve(I_scene, Kernel)",
+    "physical_total_glare_fraction_range": [
+      0.03,
+      0.075
+    ],
+    "note": "All kernels are unit-integral normalized (sum(G) = 1.0) with unscattered central Dirac peak removed to preserve float32 dynamic range and prevent sharp-image doubling. Scale by recommended_blender_scale (typically 0.03-0.06) in Blender 5's compositor; if using CompositorNodeConvolve with Normalize Kernel=False, multiply output by scale."
+  },
+  "iris_parameters": {
+    "n_blades": 9,
+    "inradius_px": 360.0,
+    "blade_curvature_ratio": 10.2,
+    "blade_arc_fan_angle_deg": 4.09,
+    "rotation_deg": 7.5,
+    "angle_jitter_deg_sigma": 0.35,
+    "radius_jitter_frac_sigma": 0.004,
+    "corner_fillet_px": 3.96
+  },
+  "surface_imperfection_parameters": {
+    "phase_rms_rad": 0.21,
+    "psd_beta": 1.75,
+    "f_low_cycles_per_D": 6.5,
+    "f_high_cycles_per_D": 115.0,
+    "num_dust_motes": 24,
+    "num_micro_sleeks": 3,
+    "dust_obscuration_fraction": 0.001395,
+    "exact_strehl_ratio": 0.95418,
+    "marechal_phase_strehl": 0.95686
+  },
+  "spectral_parameters": {
+    "n_spectral_bands": 25,
+    "subsamples_per_band": 4,
+    "total_wavelengths_integrated": 100,
+    "wavelength_range_nm": [
+      390.0,
+      700.0
+    ],
+    "ref_wavelength_nm": 550.0,
+    "fft_px_per_out_px": 2.95,
+    "subpixel_aa": 3,
+    "dispersion_validation": {
+      "passed": true,
+      "theoretical_ratio_650_over_450": 1.444444,
+      "first_null_450nm_px": 1.184,
+      "first_null_650nm_px": 1.71,
+      "measured_ratio_first_null": 1.444257,
+      "rel_error_first_null_pct": 0.01299,
+      "first_sidelobe_450nm_px": 1.582,
+      "first_sidelobe_650nm_px": 2.284,
+      "measured_ratio_first_sidelobe": 1.443742,
+      "rel_error_first_sidelobe_pct": 0.04862
+    },
+    "elapsed_s": 39.528
+  },
+  "core_decomposition": {
+    "core_blend_radius_px": 2.2,
+    "physical_scattered_energy_fraction": 0.326018,
+    "removed_unscattered_delta_fraction": 0.673982
+  },
+  "kernels": {
+    "psf_starburst_corona_512": {
+      "file": "assets/kernels/psf_starburst_corona_512.exr",
+      "width": 512,
+      "height": 512,
+      "center_pixel": [
+        256,
+        256
+      ],
+      "channel_sums_rgb": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "peak_rgb": [
+        0.07067491859197617,
+        0.07243689149618149,
+        0.06534092128276825
+      ],
+      "min_value": 0.0,
+      "border_max": 0.0,
+      "exr_roundtrip_error": 0.0,
+      "file_size_bytes": 4202827,
+      "role": "High-resolution 18-spike spectral Fraunhofer starburst + rainbow ciliary corona + Airy bloom",
+      "recommended_blender_scale": 0.032,
+      "recommended_usage": "CompositorNodeConvolve(Kernel Data Type='Color', Normalize Kernel=False) added onto linear HDR scene"
+    },
+    "psf_starburst_corona_256": {
+      "file": "assets/kernels/psf_starburst_corona_256.exr",
+      "width": 256,
+      "height": 256,
+      "center_pixel": [
+        128,
+        128
+      ],
+      "channel_sums_rgb": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "peak_rgb": [
+        0.23570658266544342,
+        0.239106684923172,
+        0.21560856699943542
+      ],
+      "min_value": 0.0,
+      "border_max": 0.0,
+      "exr_roundtrip_error": 0.0,
+      "file_size_bytes": 1053003,
+      "role": "Real-time fast 256x256 starburst + ciliary corona kernel",
+      "recommended_blender_scale": 0.032,
+      "recommended_usage": "Drop-in low-latency GPU compositor alternative to 512x512"
+    },
+    "psf_veiling_glare_256": {
+      "file": "assets/kernels/psf_veiling_glare_256.exr",
+      "width": 256,
+      "height": 256,
+      "center_pixel": [
+        128,
+        128
+      ],
+      "channel_sums_rgb": [
+        1.0279753,
+        0.9961001,
+        0.9562561
+      ],
+      "peak_rgb": [
+        0.006567124743014574,
+        0.006363492924720049,
+        0.0061089531518518925
+      ],
+      "min_value": 0.0,
+      "border_max": 0.0,
+      "exr_roundtrip_error": 0.0,
+      "file_size_bytes": 1053003,
+      "role": "Wide-angle CIE / Vos & van den Berg optical veiling glare spread function (alpha=2.35)",
+      "recommended_blender_scale": 0.022,
+      "recommended_usage": "Apply at half-res or full-res for expansive low-cost optical atmospheric haze"
+    },
+    "psf_combined_512": {
+      "file": "assets/kernels/psf_combined_512.exr",
+      "width": 512,
+      "height": 512,
+      "center_pixel": [
+        256,
+        256
+      ],
+      "channel_sums_rgb": [
+        1.0050355,
+        0.999298,
+        0.9921261
+      ],
+      "peak_rgb": [
+        0.058246638625860214,
+        0.059682369232177734,
+        0.05385230854153633
+      ],
+      "min_value": 0.0,
+      "border_max": 0.0,
+      "exr_roundtrip_error": 0.0,
+      "file_size_bytes": 4202827,
+      "role": "Single-node physically weighted combination (82% starburst+corona + 18% veiling glare)",
+      "recommended_blender_scale": 0.048,
+      "recommended_usage": "Single CompositorNodeConvolve or CompositorNodeGlare(Type='Kernel', Kernel Data Type='Color')",
+      "blend_weights": {
+        "starburst_corona": 0.82,
+        "veiling_glare": 0.18
+      }
+    }
+  }
+}

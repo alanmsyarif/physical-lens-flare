@@ -1,0 +1,229 @@
+{
+  "all_validations_passed": true,
+  "airy_disc_validation": {
+    "passed": true,
+    "lens_config": "50mm f/2.8 circular aperture",
+    "wavelength_nm": 550.0,
+    "aperture_diameter_mm": 17.8571,
+    "grid_size": 2048,
+    "aperture_diameter_px": 128.0,
+    "padding_factor": 16.0,
+    "first_null_measured_lambda_over_D": 1.219651,
+    "first_null_theoretical_exact_lambda_over_D": 1.21967,
+    "first_null_theoretical_1220_lambda_over_D": 1.22,
+    "first_null_measured_urad": 37.56525,
+    "first_null_theoretical_urad": 37.56583,
+    "first_null_rel_error_vs_exact_pct": 0.00154,
+    "first_null_rel_error_vs_1220_pct": 0.0286,
+    "second_null_measured_lambda_over_D": 2.234375,
+    "second_null_theoretical_lambda_over_D": 2.233131,
+    "second_null_rel_error_pct": 0.05572,
+    "first_bright_ring_pos_lambda_over_D": 1.63438,
+    "first_bright_ring_peak_measured": 0.017488,
+    "first_bright_ring_peak_theoretical": 0.017498,
+    "profile_rmse": 1.66e-05,
+    "profile_max_abs_error": 4.94e-05,
+    "elapsed_s": 0.355
+  },
+  "nblade_spike_validation": {
+    "passed": true,
+    "grid_size": 1024,
+    "inradius_px": 76.0,
+    "cases": {
+      "N_5": {
+        "n_blades": 5,
+        "parity": "odd",
+        "expected_spikes": 10,
+        "detected_spikes": 10,
+        "passed": true,
+        "peak_angles_deg": [
+          11.25,
+          47.25,
+          83.25,
+          119.25,
+          155.25,
+          191.25,
+          227.25,
+          263.25,
+          299.25,
+          335.25
+        ]
+      },
+      "N_6": {
+        "n_blades": 6,
+        "parity": "even",
+        "expected_spikes": 6,
+        "detected_spikes": 6,
+        "passed": true,
+        "peak_angles_deg": [
+          11.25,
+          71.25,
+          131.25,
+          191.25,
+          251.25,
+          311.25
+        ]
+      },
+      "N_7": {
+        "n_blades": 7,
+        "parity": "odd",
+        "expected_spikes": 14,
+        "detected_spikes": 14,
+        "passed": true,
+        "peak_angles_deg": [
+          11.25,
+          37.0,
+          62.75,
+          88.5,
+          114.25,
+          140.0,
+          165.5,
+          191.25,
+          217.0,
+          242.75,
+          268.5,
+          294.25,
+          320.0,
+          345.5
+        ]
+      },
+      "N_8": {
+        "n_blades": 8,
+        "parity": "even",
+        "expected_spikes": 8,
+        "detected_spikes": 8,
+        "passed": true,
+        "peak_angles_deg": [
+          11.25,
+          56.25,
+          101.25,
+          146.25,
+          191.25,
+          236.25,
+          281.25,
+          326.25
+        ]
+      },
+      "N_9": {
+        "n_blades": 9,
+        "parity": "odd",
+        "expected_spikes": 18,
+        "detected_spikes": 18,
+        "passed": true,
+        "peak_angles_deg": [
+          11.25,
+          31.25,
+          51.25,
+          71.25,
+          91.25,
+          111.25,
+          131.25,
+          151.25,
+          171.25,
+          191.25,
+          211.25,
+          231.25,
+          251.25,
+          271.25,
+          291.25,
+          311.25,
+          331.25,
+          351.25
+        ]
+      }
+    },
+    "elapsed_s": 0.988
+  },
+  "spectral_dispersion_validation": {
+    "passed": true,
+    "theoretical_ratio_650_over_450": 1.444444,
+    "first_null_450nm_px": 1.184,
+    "first_null_650nm_px": 1.71,
+    "measured_ratio_first_null": 1.444257,
+    "rel_error_first_null_pct": 0.01299,
+    "first_sidelobe_450nm_px": 1.582,
+    "first_sidelobe_650nm_px": 2.284,
+    "measured_ratio_first_sidelobe": 1.443742,
+    "rel_error_first_sidelobe_pct": 0.04862
+  },
+  "pupil_strehl_validation": {
+    "passed": true,
+    "exact_strehl_ratio": 0.95418,
+    "minimum_required": 0.85
+  },
+  "kernel_integrity": {
+    "psf_starburst_corona_512": {
+      "size": [
+        512,
+        512
+      ],
+      "center_pixel": [
+        256,
+        256
+      ],
+      "channel_sums_rgb": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "min_value": 0.0,
+      "border_max": 0.0,
+      "exr_roundtrip_error": 0.0
+    },
+    "psf_starburst_corona_256": {
+      "size": [
+        256,
+        256
+      ],
+      "center_pixel": [
+        128,
+        128
+      ],
+      "channel_sums_rgb": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "min_value": 0.0,
+      "border_max": 0.0,
+      "exr_roundtrip_error": 0.0
+    },
+    "psf_veiling_glare_256": {
+      "size": [
+        256,
+        256
+      ],
+      "center_pixel": [
+        128,
+        128
+      ],
+      "channel_sums_rgb": [
+        1.0279753,
+        0.9961001,
+        0.9562561
+      ],
+      "min_value": 0.0,
+      "border_max": 0.0,
+      "exr_roundtrip_error": 0.0
+    },
+    "psf_combined_512": {
+      "size": [
+        512,
+        512
+      ],
+      "center_pixel": [
+        256,
+        256
+      ],
+      "channel_sums_rgb": [
+        1.0050355,
+        0.999298,
+        0.9921261
+      ],
+      "min_value": 0.0,
+      "border_max": 0.0,
+      "exr_roundtrip_error": 0.0
+    }
+  },
+  "total_runtime_s": 56.517
+}

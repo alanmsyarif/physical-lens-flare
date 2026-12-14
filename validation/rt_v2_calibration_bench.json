@@ -1,0 +1,78 @@
+{
+  "fidelity": {
+    "sampled_flux_ratio": 1.0,
+    "ghost_energy_ratio_vs_66pair_gt": 0.8214,
+    "ghost_psnr_db_vs_66pair_gt": 39.57,
+    "top_right_ring_centroid_error_px": 5.029,
+    "starburst_sum_ratio_vs_512fft": 1.0,
+    "starburst_psnr_db_vs_512fft": 60.31
+  },
+  "gpu_slope_10g_035x": {
+    "max_ghosts": 10,
+    "ghost_res_scale": 0.35,
+    "per_K": {
+      "0": {
+        "median_ms": 20.539,
+        "min_ms": 18.974,
+        "mean_ms": 22.584
+      },
+      "1": {
+        "median_ms": 93.186,
+        "min_ms": 86.824,
+        "mean_ms": 97.907
+      },
+      "2": {
+        "median_ms": 166.702,
+        "min_ms": 145.046,
+        "mean_ms": 165.785
+      },
+      "4": {
+        "median_ms": 286.348,
+        "min_ms": 275.16,
+        "mean_ms": 288.514
+      },
+      "8": {
+        "median_ms": 547.881,
+        "min_ms": 539.894,
+        "mean_ms": 548.582
+      }
+    },
+    "slope_k1_to_8_ms_per_frame": 64.421,
+    "slope_k0_to_8_ms_per_frame": 65.277,
+    "direct_k1_minus_k0_ms": 72.647
+  },
+  "gpu_slope_8g_035x": {
+    "max_ghosts": 8,
+    "ghost_res_scale": 0.35,
+    "per_K": {
+      "0": {
+        "median_ms": 21.186,
+        "min_ms": 20.002,
+        "mean_ms": 22.99
+      },
+      "1": {
+        "median_ms": 93.201,
+        "min_ms": 82.882,
+        "mean_ms": 93.898
+      },
+      "2": {
+        "median_ms": 201.598,
+        "min_ms": 182.74,
+        "mean_ms": 202.917
+      },
+      "4": {
+        "median_ms": 389.819,
+        "min_ms": 373.455,
+        "mean_ms": 386.462
+      },
+      "8": {
+        "median_ms": 733.77,
+        "min_ms": 702.276,
+        "mean_ms": 733.692
+      }
+    },
+    "slope_k1_to_8_ms_per_frame": 90.674,
+    "slope_k0_to_8_ms_per_frame": 90.178,
+    "direct_k1_minus_k0_ms": 72.015
+  }
+}

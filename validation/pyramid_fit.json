@@ -1,0 +1,38 @@
+{
+  "target_kernel": "assets/kernels/psf_veiling_glare_256.exr",
+  "tint_rgb": [
+    1.02798,
+    0.9961,
+    0.95626
+  ],
+  "energy_sum": 1.0,
+  "psnr_db": 55.861,
+  "radial_r2_linear": 0.998962,
+  "radial_r2_log10": 0.982401,
+  "levels": [
+    {
+      "level": 1,
+      "downscale": 0.25,
+      "sigma_vg_px": 2.516,
+      "sigma_full_1080p_px": 10.064,
+      "blender_fast_gaussian_size_px": 5.03,
+      "weight": 0.194912
+    },
+    {
+      "level": 2,
+      "downscale": 0.125,
+      "sigma_vg_px": 7.636,
+      "sigma_full_1080p_px": 30.544,
+      "blender_fast_gaussian_size_px": 7.64,
+      "weight": 0.476376
+    },
+    {
+      "level": 3,
+      "downscale": 0.0625,
+      "sigma_vg_px": 28.658,
+      "sigma_full_1080p_px": 114.632,
+      "blender_fast_gaussian_size_px": 14.33,
+      "weight": 0.328712
+    }
+  ]
+}

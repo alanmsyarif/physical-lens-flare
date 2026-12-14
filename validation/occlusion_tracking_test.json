@@ -1,0 +1,143 @@
+{
+  "autoexec_disabled": true,
+  "max_tracking_error_px": 0.0001,
+  "occluded_frame_05_flux": 0.0,
+  "unoccluded_frame_07_flux": 1508943.4,
+  "frames": [
+    {
+      "frame": 1,
+      "light_x_world": -10.0,
+      "drv_pos_norm": [
+        -0.5067,
+        0.3125,
+        1.0
+      ],
+      "ref_pos_norm": [
+        -0.5067,
+        0.3125
+      ],
+      "tracking_error_px": 0.0,
+      "sampled_flux": 0.0
+    },
+    {
+      "frame": 2,
+      "light_x_world": -4.5,
+      "drv_pos_norm": [
+        -0.228,
+        0.3125,
+        1.0
+      ],
+      "ref_pos_norm": [
+        -0.228,
+        0.3125
+      ],
+      "tracking_error_px": 0.0,
+      "sampled_flux": 1482562.0
+    },
+    {
+      "frame": 3,
+      "light_x_world": 0.5,
+      "drv_pos_norm": [
+        0.0253,
+        0.3125,
+        1.0
+      ],
+      "ref_pos_norm": [
+        0.0253,
+        0.3125
+      ],
+      "tracking_error_px": 0.0,
+      "sampled_flux": 1435952.8
+    },
+    {
+      "frame": 4,
+      "light_x_world": 3.6,
+      "drv_pos_norm": [
+        0.1824,
+        0.3125,
+        1.0
+      ],
+      "ref_pos_norm": [
+        0.1824,
+        0.3125
+      ],
+      "tracking_error_px": 0.0001,
+      "sampled_flux": 1674790.4
+    },
+    {
+      "frame": 5,
+      "light_x_world": 5.37,
+      "drv_pos_norm": [
+        0.2721,
+        0.3125,
+        1.0
+      ],
+      "ref_pos_norm": [
+        0.2721,
+        0.3125
+      ],
+      "tracking_error_px": 0.0001,
+      "sampled_flux": 0.0
+    },
+    {
+      "frame": 6,
+      "light_x_world": 7.2,
+      "drv_pos_norm": [
+        0.3648,
+        0.3125,
+        1.0
+      ],
+      "ref_pos_norm": [
+        0.3648,
+        0.3125
+      ],
+      "tracking_error_px": 0.0,
+      "sampled_flux": 2021203.0
+    },
+    {
+      "frame": 7,
+      "light_x_world": 10.5,
+      "drv_pos_norm": [
+        0.5321,
+        0.3125,
+        1.0
+      ],
+      "ref_pos_norm": [
+        0.5321,
+        0.3125
+      ],
+      "tracking_error_px": 0.0001,
+      "sampled_flux": 1508943.4
+    },
+    {
+      "frame": 8,
+      "light_x_world": 13.5,
+      "drv_pos_norm": [
+        0.6841,
+        0.3125,
+        1.0
+      ],
+      "ref_pos_norm": [
+        0.6841,
+        0.3125
+      ],
+      "tracking_error_px": 0.0001,
+      "sampled_flux": 1517007.2
+    },
+    {
+      "frame": 9,
+      "light_x_world": 18.0,
+      "drv_pos_norm": [
+        0.9121,
+        0.3125,
+        1.0
+      ],
+      "ref_pos_norm": [
+        0.9121,
+        0.3125
+      ],
+      "tracking_error_px": 0.0001,
+      "sampled_flux": 1531794.6
+    }
+  ]
+}

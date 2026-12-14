@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Blender backups
+*.blend1
+*.blend2
+
+# Large generated OpenEXR caches & render outputs (reproducible via scripts/build_all.py;
+# runtime EXRs are already packed inside blend/*.blend for zero-setup use)
+*.exr
+renders/
+validation/_*.png
+validation/_*.json
+validation/gt_sweep_*.png
+validation/ghost_atlas_preview.png
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
