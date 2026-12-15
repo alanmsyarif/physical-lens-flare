@@ -4,15 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "blender5-physical-lens-flare"
-version = "3.0.0"
-description = "Physically based 50mm f/1.4 Double-Gauss real-time lens flare for Blender 5.0 GPU compositor"
+version = "3.1.0"
+description = "Physically based lens flare (a real 50 mm f/1.4 double Gauss design) for your own Blender 5 scenes"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
 dependencies = [
     "numpy>=1.26",
     "scipy>=1.11",
-    "pillow>=10.0",
     "numba>=0.60",
 ]
 
@@ -21,3 +20,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 physical_lens_flare = ["data/*.json"]
+
+[project.optional-dependencies]
+research = ["pillow>=10.0", "flip-evaluator>=1.0"]
+test = ["pytest>=8"]

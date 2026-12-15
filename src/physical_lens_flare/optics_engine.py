@@ -475,7 +475,11 @@ def build_lens_from_json(path: str | Path = DEFAULT_LENS_JSON, f_number: float |
     The JSON carries per-surface Sellmeier data (glasses missing from the catalogue are registered), named coating
     recipes (material/thickness lists evaluated with the TMM), the sensor stack, the sensor reflectance and the iris.
     """
-    doc = json.loads(Path(path).read_text(encoding="utf-8"))
+    return build_lens_from_doc(json.loads(Path(path).read_text(encoding="utf-8")), f_number)
+
+
+def build_lens_from_doc(doc: dict, f_number: float | None = None) -> LensSystem:
+    """``build_lens_from_json`` for an already-parsed (possibly modified) lens document."""
     for name, cau in doc.get("materials", {}).items():
         THIN_FILM_MATERIALS[name] = (float(cau["cauchy_um"][0]), float(cau["cauchy_um"][1]))
     recipes = {

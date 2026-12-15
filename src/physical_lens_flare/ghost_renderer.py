@@ -599,8 +599,12 @@ class _Frame:
         self.hw, self.hh = 0.5 * lens.sensor_width_mm, 0.5 * lens.sensor_height_mm
 
 
-_QUALITY = {"hero": dict(rays_per_pair=1.6e6, rpp_cap=500.0, n1=128, n2=192, n_norm=262144),
-            "preview": dict(rays_per_pair=1.2e5, rpp_cap=40.0, n1=80, n2=128, n_norm=65536)}
+# smooth_rpp: below this many rays per covered pixel a path's splat is blurred by its ray spacing (density estimation).
+# Each ray carries ONE of n_wavelengths: at a few rays per pixel the R3 lattice shows as coloured diagonal hatching on big
+# defocused ghosts (uncoated / single-coated lenses in preview). Hero stays the unsmoothed reference.
+_QUALITY = {"hero": dict(rays_per_pair=1.6e6, rpp_cap=500.0, n1=128, n2=192, n_norm=262144, smooth_rpp=0.0),
+            "preview": dict(rays_per_pair=1.2e5, rpp_cap=40.0, n1=80, n2=128, n_norm=65536, smooth_rpp=32.0)}
+SMOOTH_SIGMA_PX = 1.0                       # sigma = SMOOTH_SIGMA_PX * sqrt(smooth_rpp / rpp - 1)
 _R2_CACHE: dict[int, tuple[np.ndarray, np.ndarray]] = {}
 
 
@@ -715,7 +719,7 @@ def _plan_path(ctx: _Ctx, pair, win, rng, q: dict, frame: _Frame, wl, lamS, band
 
 
 def _render_plan(ctx: _Ctx, plan: dict, n_launch: int, layer: np.ndarray, rgbw: np.ndarray, p_rgb: np.ndarray,
-                 frame: _Frame, tent: bool, rng: np.random.Generator) -> None:
+                 frame: _Frame, tent: bool, rng: np.random.Generator, smooth_rpp: float = 0.0) -> None:
     m = plan["margin"]
     ix0 = max(0, int(math.floor(plan["ix"][0])) - m)
     ix1 = min(frame.width, int(math.ceil(plan["ix"][1])) + m + 2)
@@ -737,7 +741,14 @@ def _render_plan(ctx: _Ctx, plan: dict, n_launch: int, layer: np.ndarray, rgbw: 
     _render(n_chunks, per_chunk, rng.random(), rng.random(), rng.random(), bx[0], bx[1], bx[2], bx[3],
             float(d[0]), float(d[1]), float(d[2]), plan["seq"][0], plan["seq"][1], ctx.L, ctx.I(), ctx.R(plan["ring"]),
             rgbw * scale_c[None, :], frame.hw, frame.hh, frame.pitch_x, frame.pitch_y, ix0, iy0, bool(tent), bufs, stats)
-    layer[iy0:iy1, ix0:ix1, :] += bufs.sum(axis=0, dtype=np.float64)
+    buf = bufs.sum(axis=0, dtype=np.float64)
+    rpp = total / max(plan["rec"].get("area_px", 1.0), 1.0)
+    if smooth_rpp > 0.0 and rpp < smooth_rpp:
+        from scipy import ndimage
+        sig = SMOOTH_SIGMA_PX * math.sqrt(smooth_rpp / rpp - 1.0)
+        buf = ndimage.gaussian_filter(buf, (sig, sig, 0.0), mode="constant")   # energy that leaves the box is <1 % (margin)
+        plan["rec"]["smooth_sigma_px"] = sig
+    layer[iy0:iy1, ix0:ix1, :] += buf
     plan["rec"]["rays_launched"] = int(total)
     e_rgb = stats[:, :3].sum(axis=0)
     plan["rec"]["energy_rgb_traced"] = e_rgb
@@ -788,7 +799,8 @@ def render_paths(lens: oe.LensSystem, d_cam, width: int, height: int, f_number: 
     scale = (budget / tot if rays_per_pair is not None else min(1.0, budget / tot)) if tot > 0 else 1.0
     t0 = time.perf_counter()
     for p in plans:
-        _render_plan(ctx, p, int(max(2.0e4, p["n_launch"] * scale)), layer, rgbw, p_rgb, frame, splat == "tent", rng)
+        _render_plan(ctx, p, int(max(2.0e4, p["n_launch"] * scale)), layer, rgbw, p_rgb, frame, splat == "tent", rng,
+                     q.get("smooth_rpp", 0.0))
     info["t_render_s"] = time.perf_counter() - t0
     info["total_s"] = time.perf_counter() - t_start
     st = [r.get("status") for r in info["paths"]]

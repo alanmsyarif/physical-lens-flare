@@ -22,9 +22,8 @@ from . import camera_chain as cc
 from . import diffraction_engine as de
 from . import ghost_renderer as gr
 from . import optics_engine as oe
+from .lenses import DEFAULT_LENS, LensSpec, as_spec
 from .sources import CameraModel, FlareSource, add_to_plate
-
-DEFAULT_LENS = Path(__file__).resolve().parent / "data" / "us3560079_ex1.json"
 NOMINAL_FOCAL_MM = 50.0          # the patent example scaled to 50 mm (EFL 49.9994 mm, research/lens/REPORT.md)
 DIM_GHOST_REL = 0.01             # warn when a source's brightest ghost pixel is below 1 % of the frame's median brightness
 
@@ -50,7 +49,7 @@ def virtual_sensor(camera: CameraModel) -> tuple[float, float]:
 
 @lru_cache(maxsize=4)
 def coverage_radius_mm(lens_json=DEFAULT_LENS) -> float:
-    return oe.coverage_radius_mm(oe.build_lens_from_json(str(lens_json)))
+    return oe.coverage_radius_mm(as_spec(lens_json).build())
 
 
 def coverage_warning(camera: CameraModel, lens_json=DEFAULT_LENS) -> str | None:
@@ -84,17 +83,18 @@ def _relative_illumination_clamped(lens, width, height, f_number, cov):
 
 
 @lru_cache(maxsize=8)
-def _products_cached(lens_json: str, f_number: float, width: int, height: int, sensor_w: float, sensor_h: float):
+def _products_cached(spec: LensSpec, f_number: float, width: int, height: int, sensor_w: float, sensor_h: float):
     t0 = time.perf_counter()
-    lens = oe.build_lens_from_json(lens_json, f_number=f_number)
+    lens = spec.build(f_number)
     k = sensor_w / lens.sensor_width_mm
     if abs(k - 1.0) > 1e-12 or abs(sensor_h - lens.sensor_height_mm) > 1e-12:
         lens.die_half_mm = (lens.die_half_mm[0] * k, lens.die_half_mm[1] * k)
         lens.sensor_width_mm, lens.sensor_height_mm = sensor_w, sensor_h
     pitch = sensor_w / width
     sdf, efl = de.lens_iris(lens, f_number)
-    psf = de.spectral_psf(width, pitch, f_number, efl_mm=efl, iris_sdf=sdf, height_px=height)
-    veil = de.veiling_psf(width, pitch, efl_mm=efl, height_px=height, psf=psf)
+    psf = de.spectral_psf(width, pitch, f_number, efl_mm=efl, iris_sdf=sdf, height_px=height, dust=spec.dust_level,
+                          roughness_nm_rms=spec.roughness_nm)
+    veil = de.veiling_psf(width, pitch, efl_mm=efl, height_px=height, psf=psf, vgi_pct=spec.vgi_pct)
     cov = oe.coverage_radius_mm(lens)
     ri = _relative_illumination_clamped(lens, width, height, f_number, cov)
     lca = oe.lateral_color_map(lens)
@@ -104,7 +104,7 @@ def _products_cached(lens_json: str, f_number: float, width: int, height: int, s
 def lens_products(camera: CameraModel, f_number: float, lens_json=DEFAULT_LENS) -> LensProducts:
     """Per-(lens, f-number, frame size) products: lens, PSF, veil, relative illumination, lateral colour. Cached."""
     w, h = virtual_sensor(camera)
-    return _products_cached(str(lens_json), float(f_number), camera.width, camera.height, float(w), float(h))
+    return _products_cached(as_spec(lens_json), float(f_number), camera.width, camera.height, float(w), float(h))
 
 
 MAX_SUPERSAMPLE = 8
@@ -142,7 +142,7 @@ def _scaled_source(s: FlareSource, k: int) -> FlareSource:
 
 def render_flare(hdr_rgb, sources: list[FlareSource], camera: CameraModel, f_number: float, *, quality="hero", iso=100.0,
                  seed=0, noise=True, exposure=1.0 / 16.0, lens_json=DEFAULT_LENS, products: LensProducts | None = None,
-                 lens_vignetting=True):
+                 lens_vignetting=True, ghost_gain=1.0, glare_gain=1.0):
     """Scene-linear render (H, W, 3+) + sources -> (flared scene-linear image (H, W, 3) float32 >= 0, info dict).
 
     Frames too coarse for the diffraction core at this f-number are processed on a k x finer grid and binned back (pixel
@@ -150,15 +150,19 @@ def render_flare(hdr_rgb, sources: list[FlareSource], camera: CameraModel, f_num
 
     lens_vignetting=False is an artistic, NON-physical switch: the lens's relative illumination (darkening toward the frame
     edge, and the matching dimming of a source's ghosts) is left out. Use it for cameras wider than the lens covers, or when
-    the render already contains vignetting. Ghost shapes keep their own barrel clipping."""
+    the render already contains vignetting. Ghost shapes keep their own barrel clipping.
+
+    ghost_gain / glare_gain are artistic multipliers on the ghosts and on the veiling glare (1 = the physical result)."""
     k = 1 if products is not None else supersample_factor(camera, f_number, lens_json)
     if k == 1:
         return _render_flare(hdr_rgb, sources, camera, f_number, quality=quality, iso=iso, seed=seed, noise=noise,
-                             exposure=exposure, lens_json=lens_json, products=products, lens_vignetting=lens_vignetting)
+                             exposure=exposure, lens_json=lens_json, products=products, lens_vignetting=lens_vignetting,
+                             ghost_gain=ghost_gain, glare_gain=glare_gain)
     hdr = np.asarray(hdr_rgb)[..., :3]
     out, info = _render_flare(np.repeat(np.repeat(hdr, k, 0), k, 1), [_scaled_source(s, k) for s in sources],
                               _scaled_camera(camera, k), f_number, quality=quality, iso=iso, seed=seed, noise=noise,
-                              exposure=exposure, lens_json=lens_json, products=None, lens_vignetting=lens_vignetting)
+                              exposure=exposure, lens_json=lens_json, products=None, lens_vignetting=lens_vignetting,
+                             ghost_gain=ghost_gain, glare_gain=glare_gain)
     H, W = camera.height, camera.width
     out = out.reshape(H, k, W, k, 3).mean((1, 3), dtype=np.float64).astype(np.float32)
     info["supersample"] = k
@@ -166,7 +170,7 @@ def render_flare(hdr_rgb, sources: list[FlareSource], camera: CameraModel, f_num
 
 
 def _render_flare(hdr_rgb, sources, camera, f_number, *, quality, iso, seed, noise, exposure, lens_json, products,
-                  lens_vignetting=True):
+                  lens_vignetting=True, ghost_gain=1.0, glare_gain=1.0):
     """Each source's missing in-focus image is added to the plate first (it feeds the PSF / veil convolution); every source in
     frame then gets its ghost layer, scaled in the chain by E_src and the relative illumination at its position."""
     hdr = np.asarray(hdr_rgb)
@@ -195,12 +199,13 @@ def _render_flare(hdr_rgb, sources, camera, f_number, *, quality, iso, seed, noi
         recs.append(rec)
     t2 = time.perf_counter()
     out = cc.apply_camera_chain(plate, chain_sources, P.psf, P.veil, f_number, iso=iso, exposure=exposure, seed=seed,
-                                efl_mm=P.efl, sensor_width_mm=P.sensor_width_mm, vignette=P.ri if lens_vignetting else np.ones_like(P.ri), lca=P.lca, noise=noise)
+                                efl_mm=P.efl, sensor_width_mm=P.sensor_width_mm, vignette=P.ri if lens_vignetting else np.ones_like(P.ri), lca=P.lca, noise=noise,
+                                ghost_gain=ghost_gain, glare_gain=glare_gain)
     out = np.maximum(out, 0.0)  # spectral->Rec.709 can leave tiny negatives; clamp after compositing
     warn = list(dict.fromkeys(w for s in sources for w in s.warnings))
     cw = coverage_warning(camera, lens_json) if lens_vignetting else None
     if cw:
         warn.append(cw)
-    info = {"f_number": f_number, "quality": quality, "supersample": 1, "lens_vignetting": bool(lens_vignetting), "lens_products_s": P.seconds, "chain_s": time.perf_counter() - t2,
+    info = {"f_number": f_number, "quality": quality, "supersample": 1, "lens_vignetting": bool(lens_vignetting), "ghost_gain": ghost_gain, "glare_gain": glare_gain, "lens_products_s": P.seconds, "chain_s": time.perf_counter() - t2,
             "sources": recs, "warnings": warn}
     return out.astype(np.float32), info

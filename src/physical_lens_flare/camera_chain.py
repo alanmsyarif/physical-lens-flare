@@ -140,7 +140,7 @@ def sensor_capture(linear, exposure, iso, pixel_pitch_mm, rng, sensor=Sensor(), 
 # ------------------------------------------------------------------ the chain
 def apply_camera_chain(hdr_rgb_linear, sources, psf, veil, f_number=5.6, iso=100.0, exposure=1.0 / 16.0, seed=0, *,
                        efl_mm=50.0, sensor_width_mm=36.0, vignette=None, lca=None, sensor=Sensor(), bayer=False,
-                       noise=True):
+                       noise=True, ghost_gain=1.0, glare_gain=1.0):
     """HDR plate (H,W,3, scene-linear) -> camera image (H,W,3 float32, scene-linear, clipped at 1/exposure).
 
     sources: list of dict(xy_px=(x, y), E_src_rgb=(r,g,b), ghost_layer=(H,W,3) unit-source-energy transfer image).
@@ -148,14 +148,22 @@ def apply_camera_chain(hdr_rgb_linear, sources, psf, veil, f_number=5.6, iso=100
     Order: relative illumination on the plate (scales each source's total energy), convolve with (1-eps)*psf + veil,
     lateral CA, + sum E_src * RI(source) * ghost layer (ghosts come from the real-glass tracer: already carry their CA),
     then the sensor. exposure: scene value 1/exposure fills the well (the clip). iso: sets the well in electrons
-    (noise), f_number/efl_mm/vignette/lca come from the optics side."""
+    (noise), f_number/efl_mm/vignette/lca come from the optics side.
+    ghost_gain, glare_gain: ARTISTIC multipliers (1 = physical). ghost_gain scales every ghost layer; glare_gain scales the
+    veiling-glare kernel's energy eps, taken from / given back to the core PSF so total energy is conserved."""
     img = np.asarray(hdr_rgb_linear, np.float32)
     H, W = img.shape[:2]
     pitch = sensor_width_mm / W
     ri = vignette_map(vignette, W, H, f_number, efl_mm, sensor_width_mm)
     kernel = psf
     if veil is not None:
-        kernel = psf * (1.0 - veil.sum((0, 1), dtype=np.float64).astype(np.float32)) + veil
+        eps = veil.sum((0, 1), dtype=np.float64).astype(np.float32)
+        if glare_gain == 1.0:
+            kernel = psf * (1.0 - eps) + veil
+        else:
+            if np.max(eps) * glare_gain >= 1.0:
+                raise ValueError(f"glare_gain {glare_gain} puts all of the light into the veil; lower it")
+            kernel = psf * (1.0 - eps * np.float32(glare_gain)) + veil * np.float32(glare_gain)
     out = convolve_fft(img * ri[..., None], kernel)
     if lca is not None:
         out = lateral_ca(out, lca, pitch)
@@ -163,7 +171,7 @@ def apply_camera_chain(hdr_rgb_linear, sources, psf, veil, f_number=5.6, iso=100
         if s.get("ghost_layer") is None:
             continue
         x, y = (int(np.clip(round(v), 0, n - 1)) for v, n in zip(s["xy_px"], (W, H)))
-        out += (np.asarray(s["E_src_rgb"], np.float32) * ri[y, x]) * np.asarray(s["ghost_layer"], np.float32)
+        out += (np.asarray(s["E_src_rgb"], np.float32) * (ri[y, x] * np.float32(ghost_gain))) * np.asarray(s["ghost_layer"], np.float32)
     return sensor_capture(out, exposure, iso, pitch, np.random.default_rng(seed), sensor, bayer, noise)
 
 

@@ -24,7 +24,30 @@ Goal and method: [`docs/DEEPER_BRIEF.md`](docs/DEEPER_BRIEF.md). Module contract
 - **Scene:** Poly Haven `rogland_sunset` (unclipped, sun removed and replaced by a calibrated sun lamp plus a visible disc)
   with CC0 photoscanned Namaqualand assets.
 
-## Flare your own Blender scene
+## Install in Blender (5 minutes)
+
+1. Get the zip for your system: `physical_lens_flare-3.1.0-windows_x64.zip`, `-macos_arm64.zip` or `-linux_x64.zip`. No
+   release is published yet: build them with `python scripts/build_extension.py` (needs `pip install bpy==5.3.1`; zips in `dist/`).
+2. Drag the zip onto the Blender window (or Edit > Preferences > Get Extensions > Install from Disk).
+3. Set the render engine to Cycles, select your camera, open the **Camera** tab (green camera icon) in the Properties editor.
+4. Press **Add Physical Lens Flare**, pick a **Lens look**, press **Render Flare**. The result opens in an Image Editor as
+   "Physical Lens Flare" (it uses your scene's colour management).
+
+| You want to... | Do this |
+|---|---|
+| make a sunset shot look like it went through a real lens | Lens look *Modern multicoat*, Render Flare |
+| give it a 70s or vintage character | Lens look *1970s single coat* or *Vintage uncoated* |
+| fade the flare in or out over a shot | keyframe **Flare intensity** (hover, press I), then **Animation** |
+
+**Flare intensity** is the one artistic control: 1 is what the real lens makes; it scales the ghosts and the glare haze.
+Everything under **Advanced** is physical: f-stop (from the camera's depth of field), coating, filter, dust, veiling glare,
+lens vignetting and sensor noise. These were chosen because they visibly change the picture; settings that measurably do
+not (surface roughness, light dust) are left out. How that was measured: `research/controls/REPORT.md`.
+
+The extension bundles scipy and numba (Blender ships numpy). The first render after installing compiles the ghost tracer
+and takes longer.
+
+## Flare your own Blender scene from the command line
 
 No special passes or scene setup. Sun lamps, point lights and spot lights flare. The flare uses the camera's focal length,
 sensor and f-stop (f/5.6 when depth of field is off).

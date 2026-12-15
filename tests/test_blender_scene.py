@@ -115,3 +115,42 @@ def test_flare_blend_end_to_end(tmp_path):
     rep = json.loads((tmp_path / "shot.json").read_text())
     s = rep["sources"][0]
     assert s["inserted_in_plate"] and s["paths_kept"] > 0
+
+
+@pytest.fixture
+def addon(tmp_path):
+    """The extension's add-on module as Blender would load it, with ./engine pointing at this checkout's package."""
+    import importlib
+    import shutil
+    pkg = tmp_path / "plf_addon"
+    shutil.copytree(ROOT / "blender_extension", pkg)
+    (pkg / "engine").symlink_to(ROOT / "src" / "physical_lens_flare", target_is_directory=True)
+    sys.path.insert(0, str(tmp_path))
+    try:
+        mod = importlib.import_module("plf_addon")
+        mod.register()
+        yield mod
+        mod.unregister()
+    finally:
+        sys.path.remove(str(tmp_path))
+        for k in [k for k in sys.modules if k.startswith("plf_addon")]:
+            del sys.modules[k]
+
+
+def test_addon_presets_custom_switch_and_render(addon):
+    sc = _scene(card=False)
+    s = sc.camera.data.physical_lens_flare
+    assert bpy.ops.physical_lens_flare.add() == {"FINISHED"} and s.enabled
+    s.preset = "VINTAGE"
+    assert (s.coating, s.front_filter, s.preset) == ("none", "none", "VINTAGE")
+    s.preset = "DIRTY"
+    assert s.dust == 1000.0 and s.coating == "multi"
+    s.veiling_glare = 2.0                                   # hand edit: the look is now Custom, values kept
+    assert s.preset == "CUSTOM" and s.dust == 1000.0
+    s.preset = "MODERN"
+    assert s.intensity == 1.0
+    assert bpy.ops.physical_lens_flare.render() == {"FINISHED"}
+    img = bpy.data.images[addon.RESULT_IMAGE]
+    a = np.empty(W * H * 4, np.float32)
+    img.pixels.foreach_get(a)
+    assert tuple(img.size) == (W, H) and np.isfinite(a).all() and a.max() > 1.0
