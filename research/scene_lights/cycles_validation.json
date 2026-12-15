@@ -1,0 +1,395 @@
+{
+ "blender": "5.3.1",
+ "resolution": [
+  480,
+  270
+ ],
+ "samples": 128,
+ "cases": [
+  {
+   "case": "open",
+   "note": "sun in open sky, upper left of centre",
+   "focal_mm": 50.0,
+   "E_src_ref_rgb": [
+    1481290.6512145996,
+    1342419.6726989746,
+    1110967.9589996338
+   ],
+   "E_src_aov_over_ref": [
+    1.0000000732298766,
+    1.000000080089282,
+    1.00000009562084
+   ],
+   "E_src_raycast_over_ref": [
+    0.9989891002012604,
+    0.9989890852912512,
+    0.9989891266480934
+   ],
+   "E_src_ref_over_analytic": 1.0000270232585633,
+   "visible_fraction": {
+    "cycles_ref": 1.0000270232585633,
+    "aov": 1.0000270815649173,
+    "raycast": 1.0
+   },
+   "in_frame_fraction": 1.0,
+   "xy_model": [
+    344.41145080215836,
+    98.774353504098
+   ],
+   "xy_ref_centroid": [
+    344.4107555028891,
+    98.7756076012085
+   ],
+   "plate_diff_rel": null,
+   "image_aov_vs_ref": {
+    "energy_ratio": [
+     0.9999962449073792,
+     1.0000007152557373,
+     0.9999979734420776
+    ],
+    "abs_diff_rel": 8.129123307298869e-05,
+    "flip_hdr_mean": 0.0005105879972688854
+   },
+   "image_raycast_vs_ref": {
+    "energy_ratio": [
+     0.9993337988853455,
+     0.9994272589683533,
+     0.9995301365852356
+    ],
+    "abs_diff_rel": 0.0006341015687212348,
+    "flip_hdr_mean": 0.002037317492067814
+   },
+   "warnings_aov": [],
+   "warnings_raycast": [],
+   "render_s": [
+    2.983226975999969
+   ]
+  },
+  {
+   "case": "pole",
+   "note": "right half of the disc behind an opaque pole",
+   "focal_mm": 50.0,
+   "E_src_ref_rgb": [
+    726618.2980194092,
+    658497.8000030518,
+    544963.6562347412
+   ],
+   "E_src_aov_over_ref": [
+    0.9999999916001074,
+    1.000000007623627,
+    1.0000000081198972
+   ],
+   "E_src_raycast_over_ref": [
+    0.9946432591227546,
+    0.9946433083294959,
+    0.994643381918861
+   ],
+   "E_src_ref_over_analytic": 0.5017933090553125,
+   "visible_fraction": {
+    "cycles_ref": 0.5017933090553125,
+    "aov": 0.501793329664895,
+    "raycast": 0.5002903789977574
+   },
+   "in_frame_fraction": 1.0,
+   "xy_model": [
+    170.758277571449,
+    111.15152088238806
+   ],
+   "xy_ref_centroid": [
+    169.51474355150216,
+    111.12610940316664
+   ],
+   "plate_diff_rel": null,
+   "image_aov_vs_ref": {
+    "energy_ratio": [
+     1.0000005960464478,
+     0.9999992847442627,
+     0.999997079372406
+    ],
+    "abs_diff_rel": 7.669744809390977e-05,
+    "flip_hdr_mean": 0.00042132599628530443
+   },
+   "image_raycast_vs_ref": {
+    "energy_ratio": [
+     0.9982168674468994,
+     0.9985185861587524,
+     0.9988464117050171
+    ],
+    "abs_diff_rel": 0.0014852095628157258,
+    "flip_hdr_mean": 0.004461660049855709
+   },
+   "warnings_aov": [],
+   "warnings_raycast": [
+    "occlusion of some lights was found by ray casts, which treat every object as solid: leaves made with transparent textures and glass block the light fully"
+   ],
+   "render_s": [
+    3.0706473850000293
+   ]
+  },
+  {
+   "case": "leaves",
+   "note": "sun behind an alpha-clipped leaf card (50 % open, 2.5 cm checker)",
+   "focal_mm": 50.0,
+   "E_src_ref_rgb": [
+    475857.2059020996,
+    431245.59245300293,
+    356892.88204956055
+   ],
+   "E_src_aov_over_ref": [
+    0.9999994958920032,
+    0.9999994794444079,
+    0.9999994888695393
+   ],
+   "E_src_raycast_over_ref": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "E_src_ref_over_analytic": 0.3302500435101249,
+   "visible_fraction": {
+    "cycles_ref": 0.3302500435101249,
+    "aov": 0.33024987733152317,
+    "raycast": 0.0
+   },
+   "in_frame_fraction": 1.0,
+   "xy_model": [
+    182.36140440617785,
+    111.3257067535741
+   ],
+   "xy_ref_centroid": [
+    182.40146646208981,
+    111.34166531011196
+   ],
+   "plate_diff_rel": null,
+   "image_aov_vs_ref": {
+    "energy_ratio": [
+     1.0000019073486328,
+     0.9999988675117493,
+     1.000002384185791
+    ],
+    "abs_diff_rel": 9.03993786778301e-05,
+    "flip_hdr_mean": 0.00045283822691999376
+   },
+   "image_raycast_vs_ref": {
+    "energy_ratio": [
+     0.7559977173805237,
+     0.8208657503128052,
+     0.8718822598457336
+    ],
+    "abs_diff_rel": 0.17446812987327576,
+    "flip_hdr_mean": 0.15387076139450073
+   },
+   "warnings_aov": [],
+   "warnings_raycast": [
+    "occlusion of some lights was found by ray casts, which treat every object as solid: leaves made with transparent textures and glass block the light fully",
+    "no light can flare: Sun is hidden behind geometry. Point the camera at a light"
+   ],
+   "render_s": [
+    2.792999534000046
+   ]
+  },
+  {
+   "case": "away",
+   "note": "sun out of frame",
+   "focal_mm": 50.0,
+   "E_src_ref_rgb": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "E_src_aov_over_ref": null,
+   "E_src_raycast_over_ref": null,
+   "E_src_ref_over_analytic": null,
+   "visible_fraction": {
+    "cycles_ref": null,
+    "aov": 0.0,
+    "raycast": 1.0
+   },
+   "in_frame_fraction": 0.0,
+   "xy_model": [
+    -873.2411965623273,
+    34.455075792490604
+   ],
+   "xy_ref_centroid": null,
+   "plate_diff_rel": null,
+   "image_aov_vs_ref": {
+    "energy_ratio": [
+     0.9999992251396179,
+     1.0000003576278687,
+     0.9999988675117493
+    ],
+    "abs_diff_rel": 4.646925299311988e-05,
+    "flip_hdr_mean": 0.00020024301193188876
+   },
+   "image_raycast_vs_ref": {
+    "energy_ratio": [
+     0.9999992251396179,
+     1.0000003576278687,
+     0.9999988675117493
+    ],
+    "abs_diff_rel": 4.646925299311988e-05,
+    "flip_hdr_mean": 0.00020024301193188876
+   },
+   "warnings_aov": [
+    "no light can flare: Sun is outside the frame. Point the camera at a light"
+   ],
+   "warnings_raycast": [
+    "no light can flare: Sun is outside the frame. Point the camera at a light"
+   ],
+   "render_s": [
+    2.074580989000424
+   ]
+  },
+  {
+   "case": "wide_35mm",
+   "note": "35 mm: frame corners beyond the lens model's coverage",
+   "focal_mm": 35.0,
+   "E_src_ref_rgb": [
+    750405.1949768066,
+    680054.6230926514,
+    562803.842300415
+   ],
+   "E_src_aov_over_ref": [
+    0.9999999532316473,
+    1.0000000777686984,
+    1.0000000075371613
+   ],
+   "E_src_raycast_over_ref": [
+    0.999284599904659,
+    0.9992847245922524,
+    0.99928469566379
+   ],
+   "E_src_ref_over_analytic": 1.001303045812939,
+   "visible_fraction": {
+    "cycles_ref": 1.001303045812939,
+    "aov": 1.001303123923088,
+    "raycast": 1.0
+   },
+   "in_frame_fraction": 1.0,
+   "xy_model": [
+    338.1810962625092,
+    100.74924857806442
+   ],
+   "xy_ref_centroid": [
+    338.1787792254512,
+    100.75242087927391
+   ],
+   "plate_diff_rel": null,
+   "image_aov_vs_ref": {
+    "energy_ratio": [
+     0.9999975562095642,
+     1.000001311302185,
+     1.000000238418579
+    ],
+    "abs_diff_rel": 0.0001524628751212731,
+    "flip_hdr_mean": 0.0007850412512198091
+   },
+   "image_raycast_vs_ref": {
+    "energy_ratio": [
+     0.9992855787277222,
+     0.9993987083435059,
+     0.9995006918907166
+    ],
+    "abs_diff_rel": 0.0007810401148162782,
+    "flip_hdr_mean": 0.0016639457317069173
+   },
+   "warnings_aov": [
+    "the camera's field of view (35 mm on a 36 mm wide frame) is wider than the lens model covers; the frame corners get the vignetting of the lens's edge (a dark ring). Use 40 mm or longer for the real lens all the way into the corners, or turn lens vignetting off"
+   ],
+   "warnings_raycast": [],
+   "render_s": [
+    3.3428244319998157
+   ]
+  },
+  {
+   "case": "tele_85mm",
+   "note": "85 mm",
+   "focal_mm": 85.0,
+   "E_src_ref_rgb": [
+    4142374.551712036,
+    3754026.87059021,
+    3106780.6759796143
+   ],
+   "E_src_aov_over_ref": [
+    0.999999898484079,
+    0.9999999193371066,
+    0.9999999491124962
+   ],
+   "E_src_raycast_over_ref": [
+    1.0003107223438177,
+    1.000310740169904,
+    1.0003107989112765
+   ],
+   "E_src_ref_over_analytic": 0.9995968180293168,
+   "visible_fraction": {
+    "cycles_ref": 0.9995968180293168,
+    "aov": 0.9995967343676883,
+    "raycast": 1.0
+   },
+   "in_frame_fraction": 1.0,
+   "xy_model": [
+    318.29759808516894,
+    104.89493280660774
+   ],
+   "xy_ref_centroid": [
+    318.29789529711417,
+    104.89821523936683
+   ],
+   "plate_diff_rel": null,
+   "image_aov_vs_ref": {
+    "energy_ratio": [
+     1.0,
+     1.0000007152557373,
+     1.0000007152557373
+    ],
+    "abs_diff_rel": 3.0646294817415765e-06,
+    "flip_hdr_mean": 0.00014756590826436877
+   },
+   "image_raycast_vs_ref": {
+    "energy_ratio": [
+     1.0000263452529907,
+     1.0000039339065552,
+     0.999992847442627
+    ],
+    "abs_diff_rel": 0.0002659329038579017,
+    "flip_hdr_mean": 0.0011499112006276846
+   },
+   "warnings_aov": [],
+   "warnings_raycast": [],
+   "render_s": [
+    2.6158697369996844
+   ]
+  },
+  {
+   "case": "point",
+   "note": "A 2000 W point light (r = 5 cm) 8 m in front of a camera that faces away from the sun",
+   "cycles_image_energy_rgb": [
+    1110418.5890960693,
+    888331.9995269775,
+    666249.3343887329
+   ],
+   "E_src_model_rgb": [
+    1110405.9698653836,
+    888324.7891293763,
+    666243.6083933706
+   ],
+   "E_src_model_over_cycles": [
+    0.9999886356093012,
+    0.9999918832175301,
+    0.9999914056268926
+   ],
+   "inserted": true,
+   "ref_in_plate_flag": true,
+   "image_model_vs_ref": {
+    "energy_ratio": [
+     0.9996862411499023,
+     0.9996412396430969,
+     0.9993887543678284
+    ],
+    "abs_diff_rel": 0.00048570448416285217,
+    "flip_hdr_mean": 0.0003282275574747473
+   },
+   "warnings": []
+  }
+ ]
+}

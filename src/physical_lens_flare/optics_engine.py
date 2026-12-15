@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import numba
 import numpy as np
 from scipy.interpolate import PchipInterpolator
 
@@ -252,6 +253,27 @@ IRIS_ROTATION_RAD = math.pi / 2.0      # canonical orientation: one blade edge n
 IRIS_BLADE_RADIUS_MM = 12.29           # fixed physical blade-edge radius = patent wide-open stop radius (set from JSON)
 
 
+_SDF_NUMBA_MIN = 1 << 16
+
+
+@numba.njit(parallel=True, cache=True)                 # no fastmath: bit-identical to the NumPy expression below
+def _iris_sdf_flat(x, y, r, c, sn, kap, a1, a2, a3, out):
+    for i in numba.prange(x.size):
+        px = x[i] / r
+        py = y[i] / r
+        pp = px * px + py * py - 1.0
+        best = -np.inf
+        for k in range(c.size):
+            q = px * c[k] + py * sn[k] - 1.0
+            arg = 1.0 + a1 * q + a2 * pp
+            if arg < 0.0:
+                arg = 0.0
+            sk = (kap * pp + a3 * q) / (1.0 + np.sqrt(arg))
+            if sk > best:
+                best = sk
+        out[i] = best * r
+
+
 def iris_sdf(x, y, r_stop, blades: int = IRIS_BLADES, curvature: float = 0.0, rotation: float = IRIS_ROTATION_RAD):
     """Signed distance to the iris edge (NEGATIVE inside, same unit as x, y, r_stop).
 
@@ -268,6 +290,15 @@ def iris_sdf(x, y, r_stop, blades: int = IRIS_BLADES, curvature: float = 0.0, ro
     if blades < 3:
         return np.hypot(x, y) - r
     kap = float(min(max(curvature, 0.0), 1.0))
+    shape = np.broadcast(x, y).shape
+    if math.prod(shape) >= _SDF_NUMBA_MIN:              # big grids (the PSF's pupil): same arithmetic, in parallel
+        xb, yb = (np.ascontiguousarray(np.broadcast_to(v, shape)).ravel() for v in (x, y))
+        ang = rotation + 2.0 * math.pi * np.arange(blades) / blades
+        c = np.array([math.cos(a) for a in ang])
+        sn = np.array([math.sin(a) for a in ang])
+        out = np.empty(xb.size)
+        _iris_sdf_flat(xb, yb, r, c, sn, kap, 2.0 * kap * (1.0 - kap), kap * kap, 2.0 * (1.0 - kap), out)
+        return out.reshape(shape)
     px, py = x / r, y / r
     pp = px * px + py * py - 1.0
     best = np.full(np.broadcast(px, py).shape, -np.inf)
@@ -475,7 +506,11 @@ def build_lens_from_json(path: str | Path = DEFAULT_LENS_JSON, f_number: float |
     The JSON carries per-surface Sellmeier data (glasses missing from the catalogue are registered), named coating
     recipes (material/thickness lists evaluated with the TMM), the sensor stack, the sensor reflectance and the iris.
     """
-    doc = json.loads(Path(path).read_text(encoding="utf-8"))
+    return build_lens_from_doc(json.loads(Path(path).read_text(encoding="utf-8")), f_number)
+
+
+def build_lens_from_doc(doc: dict, f_number: float | None = None) -> LensSystem:
+    """``build_lens_from_json`` for an already-parsed (possibly modified) lens document."""
     for name, cau in doc.get("materials", {}).items():
         THIN_FILM_MATERIALS[name] = (float(cau["cauchy_um"][0]), float(cau["cauchy_um"][1]))
     recipes = {
@@ -904,10 +939,11 @@ def relative_illumination(lens: LensSystem, width: int, height: int, f_number: f
     lam_set = np.array([440.0, 500.0, 550.0, 600.0, 650.0])
     v = photopic_v(lam_set)
     v = v / v.sum()
-    for j, y in enumerate(ys):
-        for i, x in enumerate(xs):
-            d = source_dir_from_image_xy(lens, x, y)
-            p_nodes[j, i] = float(np.dot(v, gr.primary_power(lens, d, lam_set, n_rays=rays_per_node)))
+    dirs = np.array([source_dir_from_image_xy(lens, x, y) for y in ys for x in xs])
+    pw = gr.primary_power_batch(lens, dirs, lam_set, n_rays=rays_per_node)          # one batched trace for all nodes
+    for j in range(len(ys)):
+        for i in range(len(xs)):
+            p_nodes[j, i] = float(np.dot(v, pw[j * len(xs) + i]))
     ri_nodes = np.cos(th) * p_nodes / jac
     ri_nodes /= ri_nodes[n_nodes[1] // 2, n_nodes[0] // 2]
     from scipy.ndimage import map_coordinates
@@ -917,3 +953,8 @@ def relative_illumination(lens: LensSystem, width: int, height: int, f_number: f
     fy = (py - ys[0]) / (ys[-1] - ys[0]) * (n_nodes[1] - 1)
     gy, gx = np.meshgrid(fy, fx, indexing="ij")
     return map_coordinates(ri_nodes, [gy, gx], order=1, mode="nearest").astype(np.float32)
+
+
+def coverage_radius_mm(lens: LensSystem, lam_nm: float = 550.0) -> float:
+    """Largest image height (mm) the real chief-ray mapping covers (the traced field limit of this lens model)."""
+    return float(_chief_table(lens, lam_nm)["h"][-1])

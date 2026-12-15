@@ -1,0 +1,68 @@
+[
+ {
+  "mode": "full",
+  "size": "1920x1080",
+  "step": "first render (cold: lens products + ghost trace)",
+  "seconds": 18.556
+ },
+ {
+  "mode": "full",
+  "size": "1920x1080",
+  "step": "same settings again",
+  "seconds": 0.836
+ },
+ {
+  "mode": "full",
+  "size": "1920x1080",
+  "step": "flare intensity 1 -> 2",
+  "seconds": 1.318
+ },
+ {
+  "mode": "full",
+  "size": "1920x1080",
+  "step": "veiling glare 1 % -> 2 %",
+  "seconds": 1.619
+ },
+ {
+  "mode": "full",
+  "size": "1920x1080",
+  "step": "lens vignetting off",
+  "seconds": 1.087
+ },
+ {
+  "mode": "full",
+  "size": "1920x1080",
+  "step": "sensor noise on, ISO 800",
+  "seconds": 1.309
+ },
+ {
+  "mode": "full",
+  "size": "1920x1080",
+  "step": "dust 300 -> 1000",
+  "seconds": 4.033
+ },
+ {
+  "mode": "full",
+  "size": "1920x1080",
+  "step": "lens look: 1970s single coat",
+  "seconds": 15.673
+ },
+ {
+  "mode": "full",
+  "size": "1920x1080",
+  "step": "f-stop 5.6 -> 8",
+  "seconds": 20.148
+ },
+ {
+  "mode": "full",
+  "size": "1920x1080",
+  "step": "back to the first f-stop (cached)",
+  "seconds": 1.765
+ },
+ {
+  "mode": "full",
+  "size": "1920x1080",
+  "step": "lens look back to modern (cached)",
+  "seconds": 3.96
+ }
+]

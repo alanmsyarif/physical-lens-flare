@@ -22,10 +22,10 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from physical_lens_flare import camera_chain as cc  # noqa: E402
-from physical_lens_flare import diffraction_engine as de  # noqa: E402
 from physical_lens_flare import exr_io  # noqa: E402
-from physical_lens_flare import ghost_renderer as gr  # noqa: E402
 from physical_lens_flare import optics_engine as oe  # noqa: E402
+from physical_lens_flare import pipeline  # noqa: E402
+from physical_lens_flare.sources import CameraModel, FlareSource  # noqa: E402
 
 LENS_JSON = ROOT / "src/physical_lens_flare/data/us3560079_ex1.json"
 PLATES = ROOT / "renders/v3/plates"
@@ -60,48 +60,41 @@ def main(argv=None) -> None:
     f_number = a.f_number or meta["f_number"]
     if a.f_number and abs(a.f_number - meta["f_number"]) > 1e-6:
         print(f"note: flare at f/{f_number}, plate DOF rendered at f/{meta['f_number']}")
-    pitch = meta["sensor_mm"][0] / W
+    camera = CameraModel(W, H, meta.get("focal_mm", 50.0), meta["sensor_mm"][0])
     read_plate = _read_plate()
     OUT.mkdir(parents=True, exist_ok=True)
 
     # Per-f-number lens products: computed once, shared by all plates.
-    t0 = time.perf_counter()
-    lens = oe.build_lens_from_json(LENS_JSON, f_number=f_number)
-    sdf, efl = de.lens_iris(lens, f_number)
-    psf = de.spectral_psf(W, pitch, f_number, efl_mm=efl, iris_sdf=sdf, height_px=H)
-    veil = de.veiling_psf(W, pitch, efl_mm=efl, height_px=H, psf=psf)
-    ri = oe.relative_illumination(lens, W, H, f_number)
-    lca = oe.lateral_color_map(lens)
-    print(f"lens products f/{f_number}: {time.perf_counter() - t0:.1f} s")
+    products = pipeline.lens_products(camera, f_number, LENS_JSON)
+    print(f"lens products f/{f_number}: {products.seconds:.1f} s")
 
     report = {"f_number": f_number, "quality": a.quality, "frames": []}
     for fr in todo:
         t1 = time.perf_counter()
         plate = read_plate(PLATES / fr["file"])
         hdr = plate["rgba"][..., :3]
+        # The plate already holds the sun's in-focus image (its SunDisc pass): E_src is that pass's energy, occlusion included.
         e_src = plate["sun_disc"].sum((0, 1), dtype=np.float64)  # visible sun energy (pixel-sum units, = plate units)
-        sources = []
-        if fr["in_frame_fraction"] > 0 and e_src.max() > 0:
-            d_cam = np.asarray(fr["d_cam"], np.float64)
-            layer, info = gr.render_ghost_layer(lens, d_cam, W, H, f_number, quality=a.quality, seed=a.seed,
-                                                return_info=True)
+        d_cam = np.asarray(fr["d_cam"], np.float64)
+        sun = FlareSource("sun", "sun", d_cam, tuple(fr["sun_px"]), e_src, e_src, fr.get("visible_fraction") or 0.0,
+                          fr["in_frame_fraction"])
+        out, info = pipeline.render_flare(hdr, [sun], camera, f_number, quality=a.quality, iso=a.iso, seed=a.seed,
+                                          noise=not a.no_noise, products=products)
+        rec_src = info["sources"][0]
+        if sun.casts_flare:
             # Plate is an ideal pinhole; the real lens puts the sun slightly lower in r (distortion). Logged, not warped.
-            x_mm, y_mm = oe.primary_image_xy(lens, d_cam)
-            lens_px = (W / 2 + x_mm / pitch, H / 2 - y_mm / pitch)
-            sources.append(dict(xy_px=fr["sun_px_index"], E_src_rgb=e_src, ghost_layer=layer))
-            ghost_note = {"paths_kept": sum(p["status"] == "kept" for p in info["paths"]),
-                          "skipped_energy_rel": info["skipped_energy_rel"],
+            x_mm, y_mm = oe.primary_image_xy(products.lens, d_cam)
+            lens_px = (W / 2 + x_mm / camera.pitch_mm, H / 2 - y_mm / camera.pitch_mm)
+            ghost_note = {"paths_kept": rec_src["paths_kept"], "skipped_energy_rel": rec_src["skipped_energy_rel"],
                           "lens_vs_plate_sun_px": [lens_px[0] - fr["sun_px"][0], lens_px[1] - fr["sun_px"][1]]}
         else:
             ghost_note = {"paths_kept": 0, "reason": "sun out of frame or fully occluded"}
         t2 = time.perf_counter()
-        out = cc.apply_camera_chain(hdr, sources, psf, veil, f_number, iso=a.iso, seed=a.seed, efl_mm=efl,
-                                    vignette=ri, lca=lca, noise=not a.no_noise)
-        out = np.maximum(out, 0.0)  # spectral->Rec.709 can leave tiny negatives; clamp after compositing
-        exr_io.write_exr(OUT / f"{fr['name']}.exr", out.astype(np.float32))
+        exr_io.write_exr(OUT / f"{fr['name']}.exr", out)
         cc.to_display_agx(out, OUT / f"{fr['name']}.png", exposure_ev=a.exposure_ev)
         t3 = time.perf_counter()
-        rec = {"name": fr["name"], "E_src_rgb": e_src.tolist(), "ghost_s": t2 - t1, "chain_s": t3 - t2, **ghost_note}
+        rec = {"name": fr["name"], "E_src_rgb": e_src.tolist(), "ghost_s": rec_src["ghost_s"],
+               "chain_s": info["chain_s"] + (t3 - t2), **ghost_note}
         report["frames"].append(rec)
         print(json.dumps(rec, default=float))
 

@@ -499,6 +499,101 @@ def primary_power(lens: oe.LensSystem, d_cam, wl_nm, n_rays: int = 262144, f_num
     return out
 
 
+@njit(parallel=True, cache=True, fastmath=True)
+def _scout_dirs(xi, eta, wis, rdir, ray_dir, seq_k, seq_m, L, I, R, o_alive, o_w):
+    """_scout with a direction per ray (rdir[ray_dir[i]]): many source directions in one launch."""
+    n = xi.shape[0]
+    nch = 96
+    per = (n + nch - 1) // nch
+    for ch in prange(nch):
+        cross = np.empty(24)
+        for i in range(ch * per, min(n, (ch + 1) * per)):
+            for j in range(24):
+                cross[j] = NO_CROSS
+            k = ray_dir[i]
+            d0x = rdir[k, 0]
+            d0y = rdir[k, 1]
+            d0z = rdir[k, 2]
+            px = xi[i] - d0x / d0z * 5.0
+            py = eta[i] - d0y / d0z * 5.0
+            a, xs, ys, w, ddx, ddy = _trace_ray(px, py, -5.0, d0x, d0y, d0z, wis[i], seq_k, seq_m, L, I, R, cross)
+            o_alive[i] = a
+            o_w[i] = w
+
+
+PRIMARY_BATCH_RAYS = 1 << 21                 # rays per kernel launch in primary_power_batch (memory bound)
+
+
+def primary_power_batch(lens: oe.LensSystem, dirs, wl_nm, n_rays: int = 262144, f_number: float | None = None) -> np.ndarray:
+    """primary_power for many source directions at once -> (n_dirs, n_wl): the same windows, R2 points, growth rounds and
+    sums as calling primary_power per direction, traced in a few large parallel launches instead of one small launch
+    per direction and wavelength (relative_illumination: 627 directions x 5 wavelengths)."""
+    dirs = np.asarray(dirs, float)
+    dirs = dirs / np.linalg.norm(dirs, axis=1, keepdims=True)
+    wl = np.atleast_1d(np.asarray(wl_nm, float))
+    n_wl = len(wl)
+    r_stop = lens.r_stop if f_number is None else lens.stop_radius_for(f_number)
+    ctx = _Ctx(lens, dirs[0], wl, r_stop)
+    seq = make_seq(lens, None, None)
+    chief = oe._chief_table(lens, 550.0)["x0_of_theta"]
+    u, v = _r2(n_rays, 0.1234, 0.5678)
+    nd = len(dirs)
+    centre, win0 = np.zeros((nd, 2)), np.zeros((nd, 4))
+    for k, d in enumerate(dirs):
+        theta = math.acos(min(1.0, d[2]))
+        x0 = float(chief(theta))
+        psi = math.atan2(d[1], d[0])
+        centre[k] = x0 * math.cos(psi), x0 * math.sin(psi)
+        win0[k] = _front_window(lens, d)
+    half = np.full(nd, 1.25 * r_stop * lens.ep_mag + 0.5)
+    out = np.zeros((nd, n_wl))
+    todo = np.arange(nd)
+    per_dir = n_wl * n_rays
+    wis_one = np.repeat(np.arange(n_wl, dtype=np.int64), n_rays)
+    for _ in range(6):
+        if not len(todo):
+            break
+        again = []
+        for c0 in range(0, len(todo), max(1, PRIMARY_BATCH_RAYS // per_dir)):
+            chunk = todo[c0:c0 + max(1, PRIMARY_BATCH_RAYS // per_dir)]
+            m = len(chunk)
+            box = np.empty((m, 4))
+            for j, k in enumerate(chunk):
+                cx, cy = centre[k]
+                w0 = win0[k]
+                box[j] = (max(cx - half[k], w0[0]), min(cx + half[k], w0[1]),
+                          max(cy - half[k], w0[2]), min(cy + half[k], w0[3]))
+            xi = box[:, 0, None] + (box[:, 1] - box[:, 0])[:, None] * u[None, :]      # (m, n_rays): per direction
+            eta = box[:, 2, None] + (box[:, 3] - box[:, 2])[:, None] * v[None, :]
+            xi_all = np.ascontiguousarray(np.repeat(xi[:, None, :], n_wl, axis=1).reshape(-1))
+            eta_all = np.ascontiguousarray(np.repeat(eta[:, None, :], n_wl, axis=1).reshape(-1))
+            o_a = np.zeros(m * per_dir, bool)
+            o_w = np.zeros(m * per_dir)
+            _scout_dirs(xi_all, eta_all, np.tile(wis_one, m), np.ascontiguousarray(dirs[chunk]),
+                        np.repeat(np.arange(m, dtype=np.int64), per_dir), seq[0], seq[1], ctx.L, ctx.I(), ctx.R(),
+                        o_a, o_w)
+            o_a = o_a.reshape(m, n_wl, n_rays)
+            o_w = o_w.reshape(m, n_wl, n_rays)
+            for j, k in enumerate(chunk):
+                x_lo, x_hi, y_lo, y_hi = box[j]
+                w0 = win0[k]
+                area = (x_hi - x_lo) * (y_hi - y_lo)
+                cell = math.sqrt(area / n_rays) * 4
+                touch = False
+                for i in range(n_wl):
+                    a = o_a[j, i]
+                    out[k, i] = o_w[j, i][a].sum() * area / n_rays
+                    if a.any():
+                        for arr, lo, hi, wlo, whi in ((xi[j], x_lo, x_hi, w0[0], w0[1]), (eta[j], y_lo, y_hi, w0[2], w0[3])):
+                            if (arr[a].min() - lo < cell and lo > wlo + 1e-9) or (hi - arr[a].max() < cell and hi < whi - 1e-9):
+                                touch = True
+                if touch:
+                    again.append(k)
+        todo = np.array(again, dtype=np.int64)
+        half[todo] *= 1.4
+    return out
+
+
 # =============================================================================
 # Fresnel-ringing scale estimator
 # =============================================================================
@@ -599,8 +694,16 @@ class _Frame:
         self.hw, self.hh = 0.5 * lens.sensor_width_mm, 0.5 * lens.sensor_height_mm
 
 
-_QUALITY = {"hero": dict(rays_per_pair=1.6e6, rpp_cap=500.0, n1=128, n2=192, n_norm=262144),
-            "preview": dict(rays_per_pair=1.2e5, rpp_cap=40.0, n1=80, n2=128, n_norm=65536)}
+# smooth_rpp: below this many rays per covered pixel a path's splat is blurred by its ray spacing (density estimation).
+# Each ray carries ONE of n_wavelengths: at a few rays per pixel the R3 lattice shows as coloured diagonal hatching on big
+# defocused ghosts (uncoated / single-coated lenses in preview). Hero stays the unsmoothed reference.
+_QUALITY = {"hero": dict(rays_per_pair=1.6e6, rpp_cap=500.0, n1=128, n2=192, n_norm=262144, smooth_rpp=0.0),
+            "preview": dict(rays_per_pair=1.2e5, rpp_cap=40.0, n1=80, n2=128, n_norm=65536, smooth_rpp=32.0),
+            # draft: live updates after a lens-look / f-stop change (research/speed/draft_quality.py)
+            "draft": dict(rays_per_pair=1.5e4, rpp_cap=6.0, n1=32, n2=48, n_norm=65536, smooth_rpp=32.0, ringing=False,
+                          smooth_binned=True)}
+SMOOTH_BIN_RATIO = 1.25                     # draft: paths blurred together per sigma bin (bins 25 % apart)
+SMOOTH_SIGMA_PX = 1.0                       # sigma = SMOOTH_SIGMA_PX * sqrt(smooth_rpp / rpp - 1)
 _R2_CACHE: dict[int, tuple[np.ndarray, np.ndarray]] = {}
 
 
@@ -715,7 +818,8 @@ def _plan_path(ctx: _Ctx, pair, win, rng, q: dict, frame: _Frame, wl, lamS, band
 
 
 def _render_plan(ctx: _Ctx, plan: dict, n_launch: int, layer: np.ndarray, rgbw: np.ndarray, p_rgb: np.ndarray,
-                 frame: _Frame, tent: bool, rng: np.random.Generator) -> None:
+                 frame: _Frame, tent: bool, rng: np.random.Generator, smooth_rpp: float = 0.0,
+                 smooth_bins: dict | None = None) -> None:
     m = plan["margin"]
     ix0 = max(0, int(math.floor(plan["ix"][0])) - m)
     ix1 = min(frame.width, int(math.ceil(plan["ix"][1])) + m + 2)
@@ -737,7 +841,24 @@ def _render_plan(ctx: _Ctx, plan: dict, n_launch: int, layer: np.ndarray, rgbw: 
     _render(n_chunks, per_chunk, rng.random(), rng.random(), rng.random(), bx[0], bx[1], bx[2], bx[3],
             float(d[0]), float(d[1]), float(d[2]), plan["seq"][0], plan["seq"][1], ctx.L, ctx.I(), ctx.R(plan["ring"]),
             rgbw * scale_c[None, :], frame.hw, frame.hh, frame.pitch_x, frame.pitch_y, ix0, iy0, bool(tent), bufs, stats)
-    layer[iy0:iy1, ix0:ix1, :] += bufs.sum(axis=0, dtype=np.float64)
+    buf = bufs.sum(axis=0, dtype=np.float64)
+    rpp = total / max(plan["rec"].get("area_px", 1.0), 1.0)
+    if smooth_rpp > 0.0 and rpp < smooth_rpp:
+        sig = SMOOTH_SIGMA_PX * math.sqrt(smooth_rpp / rpp - 1.0)
+        plan["rec"]["smooth_sigma_px"] = sig
+        if smooth_bins is not None:                     # draft: blurred later with every path of a similar sigma
+            b = int(round(math.log(sig) / math.log(SMOOTH_BIN_RATIO)))
+            if b not in smooth_bins:
+                smooth_bins[b] = np.zeros_like(layer)
+            smooth_bins[b][iy0:iy1, ix0:ix1, :] += buf
+            return _plan_stats(plan, total, stats)
+        from scipy import ndimage
+        buf = ndimage.gaussian_filter(buf, (sig, sig, 0.0), mode="constant")   # energy that leaves the box is <1 % (margin)
+    layer[iy0:iy1, ix0:ix1, :] += buf
+    _plan_stats(plan, total, stats)
+
+
+def _plan_stats(plan, total, stats):
     plan["rec"]["rays_launched"] = int(total)
     e_rgb = stats[:, :3].sum(axis=0)
     plan["rec"]["energy_rgb_traced"] = e_rgb
@@ -753,6 +874,7 @@ def render_paths(lens: oe.LensSystem, d_cam, width: int, height: int, f_number: 
     ``wavelengths_nm`` overrides the default 400-700 nm grid (monochromatic validation runs)."""
     t_start = time.perf_counter()
     q = _QUALITY[quality]
+    ringing = ringing and q.get("ringing", True)
     d = np.asarray(d_cam, float)
     d = d / np.linalg.norm(d)
     if d[2] <= 0:
@@ -787,8 +909,15 @@ def render_paths(lens: oe.LensSystem, d_cam, width: int, height: int, f_number: 
     tot = sum(p["n_launch"] for p in plans)
     scale = (budget / tot if rays_per_pair is not None else min(1.0, budget / tot)) if tot > 0 else 1.0
     t0 = time.perf_counter()
+    bins = {} if q.get("smooth_binned") else None
     for p in plans:
-        _render_plan(ctx, p, int(max(2.0e4, p["n_launch"] * scale)), layer, rgbw, p_rgb, frame, splat == "tent", rng)
+        _render_plan(ctx, p, int(max(2.0e4, p["n_launch"] * scale)), layer, rgbw, p_rgb, frame, splat == "tent", rng,
+                     q.get("smooth_rpp", 0.0), bins)
+    if bins:
+        from scipy import ndimage
+        for b, acc in bins.items():
+            sig = SMOOTH_BIN_RATIO ** b
+            layer += ndimage.gaussian_filter(acc, (sig, sig, 0.0), mode="constant")
     info["t_render_s"] = time.perf_counter() - t0
     info["total_s"] = time.perf_counter() - t_start
     st = [r.get("status") for r in info["paths"]]

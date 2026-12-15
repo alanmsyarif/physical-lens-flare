@@ -1,0 +1,54 @@
+{
+ "smooth_rpp": 32.0,
+ "sigma_px": 1.0,
+ "rows": [
+  {
+   "plate": "day",
+   "coating": "multi",
+   "flip_preview_vs_hero": {
+    "raw": 0.004324945155531168,
+    "smoothed": 0.0037225515116006136
+   }
+  },
+  {
+   "plate": "day",
+   "coating": "single",
+   "flip_preview_vs_hero": {
+    "raw": 0.013221709057688713,
+    "smoothed": 0.009145062416791916
+   }
+  },
+  {
+   "plate": "day",
+   "coating": "none",
+   "flip_preview_vs_hero": {
+    "raw": 0.1313706338405609,
+    "smoothed": 0.06251104921102524
+   }
+  },
+  {
+   "plate": "sunset",
+   "coating": "multi",
+   "flip_preview_vs_hero": {
+    "raw": 0.012205437757074833,
+    "smoothed": 0.010264731012284756
+   }
+  },
+  {
+   "plate": "sunset",
+   "coating": "single",
+   "flip_preview_vs_hero": {
+    "raw": 0.0352175273001194,
+    "smoothed": 0.015038225799798965
+   }
+  },
+  {
+   "plate": "sunset",
+   "coating": "none",
+   "flip_preview_vs_hero": {
+    "raw": 0.18999086320400238,
+    "smoothed": 0.06832873821258545
+   }
+  }
+ ]
+}

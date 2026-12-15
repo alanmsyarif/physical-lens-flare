@@ -72,23 +72,37 @@ def vignette_map(spec, width, height, f_number, efl_mm=50.0, sensor_width_mm=36.
     return np.asarray(spec(width, height, f_number) if callable(spec) else spec, np.float32)
 
 
+_LCA_COORDS: list = []           # [(lca, H, W, pitch, coords)]: the last frame's sample positions (they only depend on these)
+
+
+def _lca_coords(lca, H, W, pitch):
+    for e in _LCA_COORDS:
+        if e[0] is lca and e[1:4] == (H, W, pitch):
+            return e[4]
+    dy, dx = np.mgrid[:H, :W].astype(np.float64)
+    dy -= (H - 1) / 2
+    dx -= (W - 1) / 2
+    r = np.hypot(dx, dy) * pitch
+
+    def scale(c, rr):
+        return np.asarray(lca(rr))[c] if callable(lca) else np.interp(rr, lca["r_ref_mm"], lca["rgb_scale"][c])
+
+    coords = []
+    for c in range(3):
+        s = scale(c, r / scale(c, r))  # out(r*s(r)) = in(r): invert with one fixed-point step
+        coords.append(((H - 1) / 2 + dy / s, (W - 1) / 2 + dx / s))
+    _LCA_COORDS[:] = [(lca, H, W, pitch, coords)]
+    return coords
+
+
 def lateral_ca(img, lca, pixel_pitch_mm):
     """Radial per-channel image-height scaling about the frame centre. lca: dict from optics_engine.lateral_color_map
     (r_ref_mm, rgb_scale (3, n_r)) or callable(r_mm) -> (3, ...) scales; scale s means reference radius r lands at r*s.
     Bilinear resampling (cubic would ring on HDR highlights)."""
     H, W = img.shape[:2]
-    dy, dx = np.mgrid[:H, :W].astype(np.float64)
-    dy -= (H - 1) / 2
-    dx -= (W - 1) / 2
-    r = np.hypot(dx, dy) * pixel_pitch_mm
-
-    def scale(c, rr):
-        return np.asarray(lca(rr))[c] if callable(lca) else np.interp(rr, lca["r_ref_mm"], lca["rgb_scale"][c])
-
     out = np.empty_like(img)
-    for c in range(3):
-        s = scale(c, r / scale(c, r))  # out(r*s(r)) = in(r): invert with one fixed-point step
-        out[..., c] = ndimage.map_coordinates(img[..., c], [(H - 1) / 2 + dy / s, (W - 1) / 2 + dx / s], order=1, mode="nearest")
+    for c, (yy, xx) in enumerate(_lca_coords(lca, H, W, float(pixel_pitch_mm))):
+        out[..., c] = ndimage.map_coordinates(img[..., c], [yy, xx], order=1, mode="nearest")
     return out
 
 
@@ -138,9 +152,28 @@ def sensor_capture(linear, exposure, iso, pixel_pitch_mm, rng, sensor=Sensor(), 
 
 
 # ------------------------------------------------------------------ the chain
+_KERNEL: list = []               # [(psf, veil, glare_gain, kernel)]: the last combined kernel (100 MB arrays at 1080p)
+
+
+def _glare_kernel(psf, veil, glare_gain):
+    """(1 - g eps) psf + g veil, eps = the veil's energy per channel; kept for the next frame with the same inputs."""
+    for e in _KERNEL:
+        if e[0] is psf and e[1] is veil and e[2] == glare_gain:
+            return e[3]
+    eps = veil.sum((0, 1), dtype=np.float64).astype(np.float32)
+    if glare_gain == 1.0:
+        kernel = psf * (1.0 - eps) + veil
+    else:
+        if np.max(eps) * glare_gain >= 1.0:
+            raise ValueError(f"glare_gain {glare_gain} puts all of the light into the veil; lower it")
+        kernel = psf * (1.0 - eps * np.float32(glare_gain)) + veil * np.float32(glare_gain)
+    _KERNEL[:] = [(psf, veil, glare_gain, kernel)]
+    return kernel
+
+
 def apply_camera_chain(hdr_rgb_linear, sources, psf, veil, f_number=5.6, iso=100.0, exposure=1.0 / 16.0, seed=0, *,
                        efl_mm=50.0, sensor_width_mm=36.0, vignette=None, lca=None, sensor=Sensor(), bayer=False,
-                       noise=True):
+                       noise=True, ghost_gain=1.0, glare_gain=1.0):
     """HDR plate (H,W,3, scene-linear) -> camera image (H,W,3 float32, scene-linear, clipped at 1/exposure).
 
     sources: list of dict(xy_px=(x, y), E_src_rgb=(r,g,b), ghost_layer=(H,W,3) unit-source-energy transfer image).
@@ -148,14 +181,14 @@ def apply_camera_chain(hdr_rgb_linear, sources, psf, veil, f_number=5.6, iso=100
     Order: relative illumination on the plate (scales each source's total energy), convolve with (1-eps)*psf + veil,
     lateral CA, + sum E_src * RI(source) * ghost layer (ghosts come from the real-glass tracer: already carry their CA),
     then the sensor. exposure: scene value 1/exposure fills the well (the clip). iso: sets the well in electrons
-    (noise), f_number/efl_mm/vignette/lca come from the optics side."""
+    (noise), f_number/efl_mm/vignette/lca come from the optics side.
+    ghost_gain, glare_gain: ARTISTIC multipliers (1 = physical). ghost_gain scales every ghost layer; glare_gain scales the
+    veiling-glare kernel's energy eps, taken from / given back to the core PSF so total energy is conserved."""
     img = np.asarray(hdr_rgb_linear, np.float32)
     H, W = img.shape[:2]
     pitch = sensor_width_mm / W
     ri = vignette_map(vignette, W, H, f_number, efl_mm, sensor_width_mm)
-    kernel = psf
-    if veil is not None:
-        kernel = psf * (1.0 - veil.sum((0, 1), dtype=np.float64).astype(np.float32)) + veil
+    kernel = psf if veil is None else _glare_kernel(psf, veil, float(glare_gain))
     out = convolve_fft(img * ri[..., None], kernel)
     if lca is not None:
         out = lateral_ca(out, lca, pitch)
@@ -163,7 +196,7 @@ def apply_camera_chain(hdr_rgb_linear, sources, psf, veil, f_number=5.6, iso=100
         if s.get("ghost_layer") is None:
             continue
         x, y = (int(np.clip(round(v), 0, n - 1)) for v, n in zip(s["xy_px"], (W, H)))
-        out += (np.asarray(s["E_src_rgb"], np.float32) * ri[y, x]) * np.asarray(s["ghost_layer"], np.float32)
+        out += (np.asarray(s["E_src_rgb"], np.float32) * (ri[y, x] * np.float32(ghost_gain))) * np.asarray(s["ghost_layer"], np.float32)
     return sensor_capture(out, exposure, iso, pitch, np.random.default_rng(seed), sensor, bayer, noise)
 
 

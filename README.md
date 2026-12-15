@@ -24,7 +24,70 @@ Goal and method: [`docs/DEEPER_BRIEF.md`](docs/DEEPER_BRIEF.md). Module contract
 - **Scene:** Poly Haven `rogland_sunset` (unclipped, sun removed and replaced by a calibrated sun lamp plus a visible disc)
   with CC0 photoscanned Namaqualand assets.
 
-## Run
+## Install in Blender (5 minutes)
+
+1. Get the zip for your system: `physical_lens_flare-3.1.0-windows_x64.zip`, `-macos_arm64.zip` or `-linux_x64.zip`. No
+   release is published yet: build them with `python scripts/build_extension.py` (needs `pip install bpy==5.3.1`; zips in `dist/`).
+2. Drag the zip onto the Blender window (or Edit > Preferences > Get Extensions > Install from Disk).
+3. Set the render engine to Cycles, select your camera, open the **Camera** tab (green camera icon) in the Properties editor.
+4. Press **Add Physical Lens Flare**, pick a **Lens look**, press **Render Flare**. The result opens in an Image Editor as
+   "Physical Lens Flare" (it uses your scene's colour management).
+
+| You want to... | Do this |
+|---|---|
+| make a sunset shot look like it went through a real lens | Lens look *Modern multicoat*, Render Flare |
+| give it a 70s or vintage character | Lens look *1970s single coat* or *Vintage uncoated* |
+| fade the flare in or out over a shot | keyframe **Flare intensity** (hover, press I), then **Animation** |
+
+**Flare intensity** is the one artistic control: 1 is what the real lens makes; it scales the ghosts and the glare haze.
+Everything under **Advanced** is physical: f-stop (from the camera's depth of field), coating, filter, dust, veiling glare,
+lens vignetting and sensor noise. These were chosen because they visibly change the picture; settings that measurably do
+not (surface roughness, light dust) are left out. How that was measured: `research/controls/REPORT.md`.
+
+**Live update.** After Render Flare, change any setting and the flare updates on its own, without rendering the scene
+again. It shows a draft at most 960 px wide; press Render Flare for the full-size image at the chosen quality. Times on 4
+CPU cores, sunset scene, 1080p render (`research/speed/REPORT.md`):
+
+| you change | it takes |
+|---|---|
+| Flare intensity, Veiling glare, Lens vignetting, Sensor noise / ISO | 0.2-0.4 s |
+| Dust | under 1 s |
+| Lens look or f-stop you used before | under 0.5 s |
+| Lens look for the first time | 3-4 s (Blender waits) |
+| f-stop for the first time | about 6.5 s (Blender waits) |
+| First flare after a render | about 5.5 s |
+
+The extension bundles scipy and numba (Blender ships numpy). The first render after installing also compiles the ghost
+tracer once, which adds time.
+
+## Flare your own Blender scene from the command line
+
+No special passes or scene setup. Sun lamps, point lights and spot lights flare. The flare uses the camera's focal length,
+sensor and f-stop (f/5.6 when depth of field is off).
+
+```bash
+blender -b my_scene.blend --python scripts/flare_blend.py -- --out renders/my_shot
+```
+
+or, with the `bpy` module (`pip install bpy==5.3.1`):
+
+```bash
+python scripts/flare_blend.py my_scene.blend --out renders/my_shot --quality preview
+```
+
+The command writes `my_shot.exr` (scene-linear, flare included), `my_shot.png` (Blender's AgX view) and `my_shot.json` (sources, timings
+and plain-language warnings, such as "the sun is outside the frame" or "area lights are not supported yet").
+
+Below about 40 mm focal length the frame reaches past this 50 mm lens's field, so the corners darken strongly. The engine warns
+you. `--no-vignetting` (artistic, not physical) leaves out the lens's darkening toward the frame edge.
+
+In Cycles, the sun's visibility comes from the renderer itself, so leaves with transparent textures, glass and depth of field are all
+accounted for. A temporary AOV is added, and removed after the render. How this was checked: `research/scene_lights/`.
+
+Python API: `sources.py` (lights to flare sources, no Blender needed), `pipeline.render_flare` (render plus sources to the flared image),
+`blender_scene.py` (reads a Blender scene).
+
+## Run (the hero scene)
 
 Requires Python 3.10+ (`pip install -r requirements.txt`, including numba) and Blender 5.3.
 
@@ -33,7 +96,7 @@ python scripts/build_scene_v3.py --hero-only          # downloads CC0 assets, bu
 python scripts/render_cinematic.py                    # flare + camera chain on every plate -> renders/v3/final/*.exr, *.png
 python scripts/render_cinematic.py --only hero_A --quality preview --f-number 11
 python scripts/build_scene_v3.py --stage render --frames 0:48   # optional 48-frame light sweep plates
-python -m pytest tests                                # 39 tests, about 1 min
+python -m pytest tests                                # about 3 min; tests/test_blender_scene.py runs when bpy is installed
 python scripts/cycles_glass_ground_truth.py --angles 0 5 10 15 20   # independent glass-in-Cycles check (~23 min)
 ```
 
