@@ -917,3 +917,8 @@ def relative_illumination(lens: LensSystem, width: int, height: int, f_number: f
     fy = (py - ys[0]) / (ys[-1] - ys[0]) * (n_nodes[1] - 1)
     gy, gx = np.meshgrid(fy, fx, indexing="ij")
     return map_coordinates(ri_nodes, [gy, gx], order=1, mode="nearest").astype(np.float32)
+
+
+def coverage_radius_mm(lens: LensSystem, lam_nm: float = 550.0) -> float:
+    """Largest image height (mm) the real chief-ray mapping covers (the traced field limit of this lens model)."""
+    return float(_chief_table(lens, lam_nm)["h"][-1])

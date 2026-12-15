@@ -31,12 +31,13 @@ agrees with this to 0.04–0.4 % wherever the sphere covers more than a pixel.
   irradiance, 0.53°, occlusion callback) on plates without the disc. The engine inserts the disc and reproduces the SunDisc-pass golden
   bit for bit (moment differences 0). As a negative control, changing only the limb darkening moves the sums by 7e-5 and pixels by 3 %.
 - The comparison against real Cycles plates of a lamp-only scene versus the hero scene's own SunDisc construction is in
-  `research/scene_lights/cycles_validation.md`.
+  `cycles_validation.md`. Lamp energy matches exactly. Occlusion behind alpha-textured leaves needs the renderer, so for Cycles the
+  sun's image comes from an automatic AOV.
 
 ## Not covered (the engine says so when it meets them)
 
 - Area lights: an extended source. Ghosts are traced for a point source, so area lights are skipped with a warning.
-- Light node trees (`use_nodes`): the emission may be textured. The engine uses the light's settings and warns.
+- Light node trees changed from Blender's default (Emission, white, strength 1): the emission may be textured. The engine uses the light's settings and warns.
 - Sun lamps wider than 2°: often used for soft shadows. The disc is inserted at that size, but the ghosts stay those of a point source (warning).
 - Point light soft falloff changes near-field irradiance by up to 0.06 % here. This is ignored.
 - Eevee was not measured here (no GPU in this container). Its lights are designed to match Cycles, but this has not been verified.

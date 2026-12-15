@@ -288,3 +288,20 @@ def local_source(camera: CameraModel, pos_cam_m, intensity_rgb, radius_m=0.0, *,
     rho = math.asin(min(1.0, radius_m / d)) if radius_m > 0 else 0.0
     return disc_source(camera, -p / d, E, rho, limb_u=0.0, visibility=visibility, name=name, kind=kind,
                        in_plate=in_plate)
+
+
+def pass_source(camera: CameraModel, d_cam, pass_rgb, E_perp_rgb, angular_diameter_rad, *, limb_u=SUN_LIMB_U, name="sun",
+                kind="sun"):
+    """Sun whose in-focus image the renderer produced in a separate pass (an AOV of the disc radiance gated to camera rays,
+    the hero scene's SunDisc construction). Occlusion, alpha-mapped leaves, depth of field and the pixel filter are then
+    exactly the renderer's. E_src is the pass's energy; the pass is what gets added to the plate."""
+    src = sun_source(camera, d_cam, E_perp_rgb, angular_diameter_rad, limb_u=limb_u, name=name, in_plate=True)
+    src.kind = kind
+    img = np.asarray(pass_rgb, np.float32)[..., :3]
+    E = img.sum((0, 1), dtype=np.float64)
+    full = src.E_src_unoccluded_rgb * src.in_frame_fraction
+    c = int(np.argmax(full))
+    src.E_src_rgb = E
+    src.visible_fraction = float(E[c] / full[c]) if full[c] > 0 else 0.0
+    src.plate_add = (0, 0, img) if E.max() > 0 else None
+    return src

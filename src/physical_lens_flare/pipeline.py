@@ -26,7 +26,7 @@ from .sources import CameraModel, FlareSource, add_to_plate
 
 DEFAULT_LENS = Path(__file__).resolve().parent / "data" / "us3560079_ex1.json"
 NOMINAL_FOCAL_MM = 50.0          # the patent example scaled to 50 mm (EFL 49.9994 mm, research/lens/REPORT.md)
-IMAGE_CIRCLE_MM = 43.27          # full-frame diagonal, the field the patent example is designed for
+DIM_GHOST_REL = 0.01             # warn when a source's brightest ghost pixel is below 1 % of the frame's median brightness
 
 
 @dataclass
@@ -39,6 +39,7 @@ class LensProducts:
     lca: dict
     sensor_width_mm: float
     seconds: float
+    coverage_mm: float               # image height the lens model covers (chief rays traced to 28 deg)
 
 
 def virtual_sensor(camera: CameraModel) -> tuple[float, float]:
@@ -47,15 +48,39 @@ def virtual_sensor(camera: CameraModel) -> tuple[float, float]:
     return camera.sensor_width_mm * k, camera.sensor_height_mm * k
 
 
-def coverage_warning(camera: CameraModel) -> str | None:
+@lru_cache(maxsize=4)
+def coverage_radius_mm(lens_json=DEFAULT_LENS) -> float:
+    return oe.coverage_radius_mm(oe.build_lens_from_json(str(lens_json)))
+
+
+def coverage_warning(camera: CameraModel, lens_json=DEFAULT_LENS) -> str | None:
     w, h = virtual_sensor(camera)
-    diag = math.hypot(w, h)
-    if diag > IMAGE_CIRCLE_MM * 1.02:
-        f_min = camera.focal_mm * diag / IMAGE_CIRCLE_MM
+    half_diag, cov = 0.5 * math.hypot(w, h), coverage_radius_mm(lens_json)
+    if half_diag > cov:
+        f_min = camera.focal_mm * half_diag / cov
         return (f"the camera's field of view ({camera.focal_mm:g} mm on a {camera.sensor_width_mm:g} mm wide frame) is wider "
-                f"than the 50 mm lens covers; the corners will darken (lens vignetting). Use {f_min:.0f} mm or longer for a "
-                "clean frame")
+                f"than the lens model covers; the frame corners get the vignetting of the lens's edge. Use {math.ceil(f_min)} "
+                "mm or longer for the real lens all the way into the corners")
     return None
+
+
+def _relative_illumination_clamped(lens, width, height, f_number, cov):
+    """relative_illumination over the whole frame. Where the frame reaches past the covered image height the lens model
+    has no rays: there the map uses the lens's radial profile (rotationally symmetric optics) held at the covered radius."""
+    hw, hh = 0.5 * lens.sensor_width_mm, 0.5 * lens.sensor_height_mm
+    if math.hypot(hw, hh) <= 0.999 * cov:
+        return oe.relative_illumination(lens, width, height, f_number)
+    strip = lens.copy()
+    r_max = 0.999 * cov
+    strip.sensor_width_mm, strip.sensor_height_mm = 2 * r_max, 1e-3
+    n = 1025
+    prof = oe.relative_illumination(strip, n, 1, f_number, n_nodes=(65, 3))[0]
+    r_prof = np.abs((np.arange(n) + 0.5) / n * 2 * r_max - r_max)
+    order = np.argsort(r_prof)
+    x = (np.arange(width) + 0.5) / width * 2 * hw - hw
+    y = hh - (np.arange(height) + 0.5) / height * 2 * hh
+    r = np.minimum(np.hypot(*np.meshgrid(x, y)), r_max)
+    return np.interp(r, r_prof[order], prof[order]).astype(np.float32)
 
 
 @lru_cache(maxsize=8)
@@ -70,9 +95,10 @@ def _products_cached(lens_json: str, f_number: float, width: int, height: int, s
     sdf, efl = de.lens_iris(lens, f_number)
     psf = de.spectral_psf(width, pitch, f_number, efl_mm=efl, iris_sdf=sdf, height_px=height)
     veil = de.veiling_psf(width, pitch, efl_mm=efl, height_px=height, psf=psf)
-    ri = oe.relative_illumination(lens, width, height, f_number)
+    cov = oe.coverage_radius_mm(lens)
+    ri = _relative_illumination_clamped(lens, width, height, f_number, cov)
     lca = oe.lateral_color_map(lens)
-    return LensProducts(lens, efl, psf, veil, ri, lca, sensor_w, time.perf_counter() - t0)
+    return LensProducts(lens, efl, psf, veil, ri, lca, sensor_w, time.perf_counter() - t0, cov)
 
 
 def lens_products(camera: CameraModel, f_number: float, lens_json=DEFAULT_LENS) -> LensProducts:
@@ -81,17 +107,68 @@ def lens_products(camera: CameraModel, f_number: float, lens_json=DEFAULT_LENS) 
     return _products_cached(str(lens_json), float(f_number), camera.width, camera.height, float(w), float(h))
 
 
+MAX_SUPERSAMPLE = 8
+
+
+@lru_cache(maxsize=32)
+def supersample_factor(camera: CameraModel, f_number: float, lens_json=DEFAULT_LENS) -> int:
+    """Smallest integer k for which the frame's pixel pitch / k resolves the diffraction core at this f-number (the PSF
+    needs its near zone >= 8 px). 1 for the hero frames; small previews at wide apertures need 2-4."""
+    for k in range(1, MAX_SUPERSAMPLE + 1):
+        try:
+            lens_products(_scaled_camera(camera, k), f_number, lens_json)
+            return k
+        except ValueError as e:
+            if "too coarse" not in str(e):
+                raise
+    raise ValueError(f"frame of {camera.width} px is too coarse for f/{f_number:g} even at {MAX_SUPERSAMPLE}x supersampling")
+
+
+def _scaled_camera(camera: CameraModel, k: int) -> CameraModel:
+    return camera if k == 1 else CameraModel(camera.width * k, camera.height * k, camera.focal_mm, camera.sensor_width_mm)
+
+
+def _scaled_source(s: FlareSource, k: int) -> FlareSource:
+    """The same source on a k x finer pixel grid: positions x k, pixel-sum energies x k^2, radiance patches replicated."""
+    from dataclasses import replace
+    pa = None
+    if s.plate_add is not None:
+        y0, x0, patch = s.plate_add
+        pa = (y0 * k, x0 * k, np.repeat(np.repeat(patch, k, 0), k, 1))
+    return replace(s, xy_px=None if s.xy_px is None else (s.xy_px[0] * k, s.xy_px[1] * k),
+                   E_src_rgb=np.asarray(s.E_src_rgb) * k * k, E_src_unoccluded_rgb=np.asarray(s.E_src_unoccluded_rgb) * k * k,
+                   plate_add=pa, warnings=s.warnings)
+
+
 def render_flare(hdr_rgb, sources: list[FlareSource], camera: CameraModel, f_number: float, *, quality="hero", iso=100.0,
                  seed=0, noise=True, exposure=1.0 / 16.0, lens_json=DEFAULT_LENS, products: LensProducts | None = None):
     """Scene-linear render (H, W, 3+) + sources -> (flared scene-linear image (H, W, 3) float32 >= 0, info dict).
 
-    Each source's missing in-focus image is added to the plate first (it feeds the PSF / veil convolution); every source in
+    Frames too coarse for the diffraction core at this f-number are processed on a k x finer grid and binned back (pixel
+    integration); info["supersample"] = k."""
+    k = 1 if products is not None else supersample_factor(camera, f_number, lens_json)
+    if k == 1:
+        return _render_flare(hdr_rgb, sources, camera, f_number, quality=quality, iso=iso, seed=seed, noise=noise,
+                             exposure=exposure, lens_json=lens_json, products=products)
+    hdr = np.asarray(hdr_rgb)[..., :3]
+    out, info = _render_flare(np.repeat(np.repeat(hdr, k, 0), k, 1), [_scaled_source(s, k) for s in sources],
+                              _scaled_camera(camera, k), f_number, quality=quality, iso=iso, seed=seed, noise=noise,
+                              exposure=exposure, lens_json=lens_json, products=None)
+    H, W = camera.height, camera.width
+    out = out.reshape(H, k, W, k, 3).mean((1, 3), dtype=np.float64).astype(np.float32)
+    info["supersample"] = k
+    return out, info
+
+
+def _render_flare(hdr_rgb, sources, camera, f_number, *, quality, iso, seed, noise, exposure, lens_json, products):
+    """Each source's missing in-focus image is added to the plate first (it feeds the PSF / veil convolution); every source in
     frame then gets its ghost layer, scaled in the chain by E_src and the relative illumination at its position."""
     hdr = np.asarray(hdr_rgb)
     if hdr.shape[:2] != (camera.height, camera.width):
         raise ValueError(f"render is {hdr.shape[1]}x{hdr.shape[0]}, camera is {camera.width}x{camera.height}")
     P = products or lens_products(camera, f_number, lens_json)
     plate = add_to_plate(hdr, sources) if any(s.plate_add is not None for s in sources) else hdr[..., :3]
+    median = max(float(np.median(plate[..., :3].mean(-1))), 1e-12)
     chain_sources, recs = [], []
     for s in sources:
         rec = s.summary()
@@ -100,8 +177,12 @@ def render_flare(hdr_rgb, sources: list[FlareSource], camera: CameraModel, f_num
             layer, info = gr.render_ghost_layer(P.lens, s.d_cam, camera.width, camera.height, f_number, quality=quality,
                                                 seed=seed, return_info=True)
             chain_sources.append(dict(xy_px=(s.xy_px[0] - 0.5, s.xy_px[1] - 0.5), E_src_rgb=s.E_src_rgb, ghost_layer=layer))
+            peak = float((np.asarray(s.E_src_rgb, np.float32) * layer).max())
             rec.update(paths_kept=sum(p["status"] == "kept" for p in info["paths"]),
-                       skipped_energy_rel=info["skipped_energy_rel"])
+                       skipped_energy_rel=info["skipped_energy_rel"], ghost_peak_over_median=peak / median)
+            if peak < DIM_GHOST_REL * median:
+                s.warnings.append(f"{s.name}: its ghosts peak at {100 * peak / median:.2g} % of the frame's median brightness, "
+                                  "too dim to see. Make the light brighter or the scene darker")
         else:
             rec.update(paths_kept=0, reason="out of frame or fully occluded")
         rec["ghost_s"] = time.perf_counter() - t1
@@ -110,10 +191,10 @@ def render_flare(hdr_rgb, sources: list[FlareSource], camera: CameraModel, f_num
     out = cc.apply_camera_chain(plate, chain_sources, P.psf, P.veil, f_number, iso=iso, exposure=exposure, seed=seed,
                                 efl_mm=P.efl, sensor_width_mm=P.sensor_width_mm, vignette=P.ri, lca=P.lca, noise=noise)
     out = np.maximum(out, 0.0)  # spectral->Rec.709 can leave tiny negatives; clamp after compositing
-    warn = [w for s in sources for w in s.warnings]
-    cw = coverage_warning(camera)
+    warn = list(dict.fromkeys(w for s in sources for w in s.warnings))
+    cw = coverage_warning(camera, lens_json)
     if cw:
         warn.append(cw)
-    info = {"f_number": f_number, "quality": quality, "lens_products_s": P.seconds, "chain_s": time.perf_counter() - t2,
+    info = {"f_number": f_number, "quality": quality, "supersample": 1, "lens_products_s": P.seconds, "chain_s": time.perf_counter() - t2,
             "sources": recs, "warnings": warn}
     return out.astype(np.float32), info

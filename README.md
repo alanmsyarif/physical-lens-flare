@@ -24,7 +24,31 @@ Goal and method: [`docs/DEEPER_BRIEF.md`](docs/DEEPER_BRIEF.md). Module contract
 - **Scene:** Poly Haven `rogland_sunset` (unclipped, sun removed and replaced by a calibrated sun lamp plus a visible disc)
   with CC0 photoscanned Namaqualand assets.
 
-## Run
+## Flare your own Blender scene
+
+No special passes or scene setup. Sun lamps, point lights and spot lights flare. The flare uses the camera's focal length,
+sensor and f-stop (f/5.6 when depth of field is off).
+
+```bash
+blender -b my_scene.blend --python scripts/flare_blend.py -- --out renders/my_shot
+```
+
+or, with the `bpy` module (`pip install bpy==5.3.1`):
+
+```bash
+python scripts/flare_blend.py my_scene.blend --out renders/my_shot --quality preview
+```
+
+The command writes `my_shot.exr` (scene-linear, flare included), `my_shot.png` (Blender's AgX view) and `my_shot.json` (sources, timings
+and plain-language warnings, such as "the sun is outside the frame" or "area lights are not supported yet").
+
+In Cycles, the sun's visibility comes from the renderer itself, so leaves with transparent textures, glass and depth of field are all
+accounted for. A temporary AOV is added, and removed after the render. How this was checked: `research/scene_lights/`.
+
+Python API: `sources.py` (lights to flare sources, no Blender needed), `pipeline.render_flare` (render plus sources to the flared image),
+`blender_scene.py` (reads a Blender scene).
+
+## Run (the hero scene)
 
 Requires Python 3.10+ (`pip install -r requirements.txt`, including numba) and Blender 5.3.
 
@@ -33,7 +57,7 @@ python scripts/build_scene_v3.py --hero-only          # downloads CC0 assets, bu
 python scripts/render_cinematic.py                    # flare + camera chain on every plate -> renders/v3/final/*.exr, *.png
 python scripts/render_cinematic.py --only hero_A --quality preview --f-number 11
 python scripts/build_scene_v3.py --stage render --frames 0:48   # optional 48-frame light sweep plates
-python -m pytest tests                                # 39 tests, about 1 min
+python -m pytest tests                                # about 3 min; tests/test_blender_scene.py runs when bpy is installed
 python scripts/cycles_glass_ground_truth.py --angles 0 5 10 15 20   # independent glass-in-Cycles check (~23 min)
 ```
 

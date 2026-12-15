@@ -56,3 +56,6 @@ research/reference_candidates/
 research/reference_photos_review/
 research/polyhaven_api/
 research/cycles_gt/*.npz
+
+# scene-light validation: per-case PNGs (validation_sheet.png is the committed summary)
+research/scene_lights/validation_images/

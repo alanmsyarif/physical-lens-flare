@@ -1,0 +1,48 @@
+"""pipeline.render_flare behaviour that the golden test does not cover: supersampling of coarse frames, wide cameras."""
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "tests" / "golden"))
+import harness  # noqa: E402
+from physical_lens_flare import pipeline as pl  # noqa: E402
+from physical_lens_flare import sources as S  # noqa: E402
+
+
+def _plate(cam):
+    y = np.mgrid[:cam.height, :cam.width][0]
+    return ((0.4 + 0.4 * y / cam.height)[..., None] * np.array([0.8, 0.95, 1.1])).astype(np.float32)
+
+
+def test_supersample_factor_grows_as_the_aperture_opens():
+    cam = S.CameraModel(320, 180, 50, 36)
+    assert [pl.supersample_factor(cam, f) for f in (5.6, 2.8, 1.4)] == [1, 2, 4]
+
+
+def test_supersampled_flare_matches_direct():
+    """A frame valid at k = 1, processed at k = 2 and binned: same image (pixel integration differs slightly)."""
+    cam = S.CameraModel(320, 180, 50, 36)
+    plate = _plate(cam)
+    src = S.sun_source(cam, harness.FRAMES[0][1], harness.SUN_IRR, math.radians(0.53))
+    a, info = pl.render_flare(plate, [src], cam, 5.6, quality="preview", noise=False)
+    assert info["supersample"] == 1
+    b2, _ = pl._render_flare(np.repeat(np.repeat(plate, 2, 0), 2, 1), [pl._scaled_source(src, 2)], pl._scaled_camera(cam, 2),
+                             5.6, quality="preview", iso=100.0, seed=0, noise=False, exposure=1 / 16, lens_json=pl.DEFAULT_LENS,
+                             products=None)
+    b = b2.reshape(180, 2, 320, 2, 3).mean((1, 3))
+    assert b.sum() / a.sum() == pytest.approx(1.0, abs=0.003)
+    added_a, added_b = (a - plate).sum((0, 1)), (b - plate).sum((0, 1))
+    assert added_b == pytest.approx(added_a, rel=0.03)
+
+
+def test_wide_camera_renders_with_warning():
+    cam = S.CameraModel(320, 180, 24, 36)
+    src = S.sun_source(cam, -cam.ray_dirs(np.array(250.0), np.array(50.0)), harness.SUN_IRR, math.radians(0.53))
+    out, info = pl.render_flare(_plate(cam), [src], cam, 11.0, quality="preview", noise=False)
+    assert np.isfinite(out).all() and out.shape == (180, 320, 3)
+    assert any("wider than the lens model covers" in w for w in info["warnings"])

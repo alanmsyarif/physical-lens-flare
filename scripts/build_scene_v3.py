@@ -1097,74 +1097,8 @@ def build_scene(cal, save=True):
 # Minimal scanline OpenEXR reader (Blender multilayer output: float32/half, NONE / ZIPS / ZIP), no dependencies
 # ----------------------------------------------------------------------------------------------------------
 def read_exr_channels(path):
-    """-> {channel_name: (H, W) float32}, row 0 = top of the picture. Single- or multi-part scanline EXR (Blender 5 writes one
-    part per pass); float32/half; NONE / ZIPS / ZIP. Tiled and deep files are rejected."""
-    import struct
-    b = Path(path).read_bytes()
-    if b[:4] != b"\x76\x2f\x31\x01":
-        raise ValueError("not an OpenEXR file")
-    flags = struct.unpack_from("<i", b, 4)[0]
-    if flags & (0x200 | 0x800):
-        raise NotImplementedError("tiled / deep EXR")
-    multipart = bool(flags & 0x1000)
-    pos, parts = 8, []
-    while True:
-        if multipart and b[pos] == 0:                       # empty header ends the header list
-            pos += 1
-            break
-        hdr = {}
-        while b[pos] != 0:
-            e = b.index(b"\0", pos)
-            name = b[pos:e].decode()
-            pos = e + 1
-            pos = b.index(b"\0", pos) + 1                   # attribute type string
-            size = struct.unpack_from("<i", b, pos)[0]
-            pos += 4
-            hdr[name] = b[pos:pos + size]
-            pos += size
-        pos += 1
-        parts.append(hdr)
-        if not multipart:
-            break
-    dt = {1: np.dtype("<f2"), 2: np.dtype("<f4")}
-    tabs = []
-    for h in parts:                                          # offset tables, part after part
-        x0, y0, x1, y1 = struct.unpack("<4i", h["dataWindow"])
-        lpb = {0: 1, 2: 1, 3: 16}[h["compression"][0]]
-        n = struct.unpack("<i", h["chunkCount"])[0] if "chunkCount" in h else -(-(y1 - y0 + 1) // lpb)
-        tabs.append(np.frombuffer(b, "<u8", n, pos))
-        pos += 8 * n
-    out = {}
-    for pi, (h, offs) in enumerate(zip(parts, tabs)):
-        ch, d, p = [], h["channels"], 0
-        while d[p] != 0:
-            e = d.index(b"\0", p)
-            ch.append((d[p:e].decode(), struct.unpack_from("<i", d, e + 1)[0]))
-            p = e + 1 + 16
-        comp = h["compression"][0]
-        x0, y0, x1, y1 = struct.unpack("<4i", h["dataWindow"])
-        W, H = x1 - x0 + 1, y1 - y0 + 1
-        lpb = {0: 1, 2: 1, 3: 16}[comp]
-        arr = {nm: np.empty((H, W), np.float32) for nm, _ in ch}
-        for off in offs:
-            o = int(off) + (4 if multipart else 0)
-            y, sz = struct.unpack_from("<ii", b, o)
-            data = b[o + 8:o + 8 + sz]
-            n = min(lpb, H - (y - y0))
-            raw = n * sum(W * dt[t].itemsize for _, t in ch)
-            if comp != 0 and sz < raw:
-                a = np.frombuffer(zlib.decompress(data), np.uint8).astype(np.int64)
-                a = np.concatenate([a[:1], (a[0] + np.cumsum(a[1:] - 128)) & 255]).astype(np.uint8)   # undo the delta predictor
-                r = np.empty_like(a)
-                r[0::2], r[1::2] = a[:(len(a) + 1) // 2], a[(len(a) + 1) // 2:]                     # undo the byte reorder
-                data = r.tobytes()
-            q = 0
-            for j in range(n):
-                for nm, t in ch:
-                    arr[nm][y - y0 + j] = np.frombuffer(data, dt[t], W, q)
-                    q += W * dt[t].itemsize
-        out.update(arr)
-    return out
+    """-> {channel_name: (H, W) float32}; see physical_lens_flare.exr_io.read_exr_channels."""
+    return _exr_io().read_exr_channels(path)
 
 
 def read_plate(path):
