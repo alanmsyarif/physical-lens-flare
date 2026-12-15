@@ -4,7 +4,8 @@
     python scripts/flare_blend.py my_scene.blend --out renders/my_shot          # with `pip install bpy`
 
 Writes <out>.exr (scene-linear, flare included), <out>.png (Blender AgX view) and <out>.json (sources, warnings, timings).
-Uses the camera's f-stop when depth of field is on (else f/5.6). Sun, point and spot lights flare; area lights are skipped.
+Uses the camera's f-stop when depth of field is on (else f/5.6). --no-vignetting (artistic, not physical) leaves out the
+lens's darkening toward the frame edge: useful below ~40 mm focal length, where this 50 mm lens design runs out of field. Sun, point and spot lights flare; area lights are skipped.
 No special render passes are needed: sun lamps are invisible to the camera, so the engine adds the sun's in-focus image.
 """
 from __future__ import annotations
@@ -36,6 +37,9 @@ def parse(argv):
     ap.add_argument("--iso", type=float, default=100.0)
     ap.add_argument("--no-noise", action="store_true")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--no-vignetting", action="store_true",
+                    help="artistic, not physical: leave out the lens's darkening toward the frame edge (for wide cameras, "
+                         "or renders that already have vignetting)")
     ap.add_argument("--plate", type=Path, help="use this scene-linear EXR instead of rendering (must match the camera)")
     return ap.parse_args(argv)
 
@@ -60,7 +64,8 @@ def main(argv=None):
     t1 = time.perf_counter()
     cam, srcs, warnings = bs.flare_sources(scene, sun_passes=passes)
     t2 = time.perf_counter()
-    out, info = pipeline.render_flare(hdr, srcs, cam, fnum, quality=a.quality, iso=a.iso, seed=a.seed, noise=not a.no_noise)
+    out, info = pipeline.render_flare(hdr, srcs, cam, fnum, quality=a.quality, iso=a.iso, seed=a.seed, noise=not a.no_noise,
+                                      lens_vignetting=not a.no_vignetting)
     t3 = time.perf_counter()
     a.out.parent.mkdir(parents=True, exist_ok=True)
     from physical_lens_flare import exr_io

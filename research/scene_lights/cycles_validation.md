@@ -54,10 +54,12 @@ off, because the visible half-disc's centroid moves by 4r/3π.
 
 ## Open (for the user to decide; not hidden)
 
-- **Wide cameras get a strong dark ring.** The lens is a 50 mm design, so a 35 mm framing reaches past its field. At the edge of
-  coverage its real relative illumination is 0.16, and the corners keep that value (validation_sheet.png, row 4). This is physically
-  what this lens does, and the warning says so. A hobbyist will read it as a defect. The options belong with the step-2 controls:
-  a lens that covers the field, or a labelled "no lens vignetting" switch.
+- **Wide cameras get a strong dark ring (now has a switch).** The lens is a 50 mm design, so a 35 mm framing reaches past its field.
+  At the edge of coverage its real relative illumination is 0.16, and the corners keep that value (validation_sheet.png, row 4,
+  first two columns). Physical behaviour stays the default. `lens_vignetting=False` (`--no-vignetting`) is a labelled, **non-physical**
+  switch that leaves out the lens's relative illumination, for the plate and the ghosts' source scaling alike. Row 4, third column
+  shows the result: the ring is gone, and the flare, ghosts and starburst are unchanged. When the switch is on, the coverage warning
+  points to it. The ghosts keep their own barrel clipping, which is part of their shape.
 - Eevee is not verified (no GPU here). It runs, with ray-cast occlusion and a warning.
 - Area lights are skipped with a warning. Lens shift is not modelled (warning). The disc inserted for a sun wider than 2° is wide, but
   its ghosts are those of a point source (warning).

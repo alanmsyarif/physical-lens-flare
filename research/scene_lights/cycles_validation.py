@@ -287,6 +287,10 @@ def main():
             out_ref, _ = pipeline.render_flare(ref["rgba"][..., :3], [ref_src], cm, 5.6, quality="preview", noise=False)
             out_aov, info = pipeline.render_flare(plate, aov_srcs, cm, 5.6, quality="preview", noise=False)
             out_rc, _ = pipeline.render_flare(plate, rc_srcs, cm, 5.6, quality="preview", noise=False)
+            extra = {}
+            if focal < 40:   # the artistic switch, for cameras wider than the lens covers
+                extra["aov_novig"], _ = pipeline.render_flare(plate, aov_srcs, cm, 5.6, quality="preview", noise=False,
+                                                              lens_vignetting=False)
             sd = ref["sun_disc"][..., 1]
             cen = None
             if sd.sum() > 0:
@@ -311,7 +315,7 @@ def main():
             }
             results.append(rec)
             print(json.dumps(rec, default=float))
-            save_pngs(name, ref=out_ref, aov=out_aov, raycast=out_rc)
+            save_pngs(name, ref=out_ref, aov=out_aov, raycast=out_rc, **extra)
         results.append(point_case(sc, cam_pos, td))
     (HERE / "cycles_validation.json").write_text(json.dumps({"blender": bpy.app.version_string, "resolution": [W, H],
                                                               "samples": SAMPLES, "cases": results}, indent=1, default=float))
@@ -363,11 +367,12 @@ def make_world_dir(sc, d):
 
 
 def contact_sheet():
-    """validation_sheet.png: rows = cases, columns = REF (SunDisc method) | AOV (default path) | RAYCAST (fallback)."""
+    """validation_sheet.png: rows = cases, columns = REF (SunDisc method) | AOV (default path) | RAYCAST (fallback); the
+    35 mm row shows AOV with lens vignetting off (artistic switch) in the third column."""
     from PIL import Image, ImageDraw
     d = HERE / "validation_images"
     rows = [("open", ("ref", "aov", "raycast")), ("pole", ("ref", "aov", "raycast")), ("leaves", ("ref", "aov", "raycast")),
-            ("wide_35mm", ("ref", "aov", "raycast")), ("point", ("ref", "model"))]
+            ("wide_35mm", ("ref", "aov", "aov_novig")), ("point", ("ref", "model"))]
     tw, th = W // 2 * 2, H // 2 * 2
     sheet = Image.new("RGB", (3 * tw, len(rows) * th), (20, 20, 20))
     dr = ImageDraw.Draw(sheet)

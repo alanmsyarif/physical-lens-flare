@@ -62,7 +62,7 @@
    "warnings_aov": [],
    "warnings_raycast": [],
    "render_s": [
-    3.1897667270000056
+    2.983226975999969
    ]
   },
   {
@@ -123,7 +123,7 @@
     "occlusion of some lights was found by ray casts, which treat every object as solid: leaves made with transparent textures and glass block the light fully"
    ],
    "render_s": [
-    3.164696928000012
+    3.0706473850000293
    ]
   },
   {
@@ -185,7 +185,7 @@
     "no light can flare: Sun is hidden behind geometry. Point the camera at a light"
    ],
    "render_s": [
-    2.558657956999923
+    2.792999534000046
    ]
   },
   {
@@ -237,7 +237,7 @@
     "no light can flare: Sun is outside the frame. Point the camera at a light"
    ],
    "render_s": [
-    1.9842094549999274
+    2.074580989000424
    ]
   },
   {
@@ -294,11 +294,11 @@
     "flip_hdr_mean": 0.0016639457317069173
    },
    "warnings_aov": [
-    "the camera's field of view (35 mm on a 36 mm wide frame) is wider than the lens model covers; the frame corners get the vignetting of the lens's edge. Use 40 mm or longer for the real lens all the way into the corners"
+    "the camera's field of view (35 mm on a 36 mm wide frame) is wider than the lens model covers; the frame corners get the vignetting of the lens's edge (a dark ring). Use 40 mm or longer for the real lens all the way into the corners, or turn lens vignetting off"
    ],
    "warnings_raycast": [],
    "render_s": [
-    3.524200741000186
+    3.3428244319998157
    ]
   },
   {
@@ -357,7 +357,7 @@
    "warnings_aov": [],
    "warnings_raycast": [],
    "render_s": [
-    2.27869686799977
+    2.6158697369996844
    ]
   },
   {

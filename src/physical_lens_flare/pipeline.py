@@ -59,8 +59,8 @@ def coverage_warning(camera: CameraModel, lens_json=DEFAULT_LENS) -> str | None:
     if half_diag > cov:
         f_min = camera.focal_mm * half_diag / cov
         return (f"the camera's field of view ({camera.focal_mm:g} mm on a {camera.sensor_width_mm:g} mm wide frame) is wider "
-                f"than the lens model covers; the frame corners get the vignetting of the lens's edge. Use {math.ceil(f_min)} "
-                "mm or longer for the real lens all the way into the corners")
+                f"than the lens model covers; the frame corners get the vignetting of the lens's edge (a dark ring). Use "
+                f"{math.ceil(f_min)} mm or longer for the real lens all the way into the corners, or turn lens vignetting off")
     return None
 
 
@@ -141,26 +141,32 @@ def _scaled_source(s: FlareSource, k: int) -> FlareSource:
 
 
 def render_flare(hdr_rgb, sources: list[FlareSource], camera: CameraModel, f_number: float, *, quality="hero", iso=100.0,
-                 seed=0, noise=True, exposure=1.0 / 16.0, lens_json=DEFAULT_LENS, products: LensProducts | None = None):
+                 seed=0, noise=True, exposure=1.0 / 16.0, lens_json=DEFAULT_LENS, products: LensProducts | None = None,
+                 lens_vignetting=True):
     """Scene-linear render (H, W, 3+) + sources -> (flared scene-linear image (H, W, 3) float32 >= 0, info dict).
 
     Frames too coarse for the diffraction core at this f-number are processed on a k x finer grid and binned back (pixel
-    integration); info["supersample"] = k."""
+    integration); info["supersample"] = k.
+
+    lens_vignetting=False is an artistic, NON-physical switch: the lens's relative illumination (darkening toward the frame
+    edge, and the matching dimming of a source's ghosts) is left out. Use it for cameras wider than the lens covers, or when
+    the render already contains vignetting. Ghost shapes keep their own barrel clipping."""
     k = 1 if products is not None else supersample_factor(camera, f_number, lens_json)
     if k == 1:
         return _render_flare(hdr_rgb, sources, camera, f_number, quality=quality, iso=iso, seed=seed, noise=noise,
-                             exposure=exposure, lens_json=lens_json, products=products)
+                             exposure=exposure, lens_json=lens_json, products=products, lens_vignetting=lens_vignetting)
     hdr = np.asarray(hdr_rgb)[..., :3]
     out, info = _render_flare(np.repeat(np.repeat(hdr, k, 0), k, 1), [_scaled_source(s, k) for s in sources],
                               _scaled_camera(camera, k), f_number, quality=quality, iso=iso, seed=seed, noise=noise,
-                              exposure=exposure, lens_json=lens_json, products=None)
+                              exposure=exposure, lens_json=lens_json, products=None, lens_vignetting=lens_vignetting)
     H, W = camera.height, camera.width
     out = out.reshape(H, k, W, k, 3).mean((1, 3), dtype=np.float64).astype(np.float32)
     info["supersample"] = k
     return out, info
 
 
-def _render_flare(hdr_rgb, sources, camera, f_number, *, quality, iso, seed, noise, exposure, lens_json, products):
+def _render_flare(hdr_rgb, sources, camera, f_number, *, quality, iso, seed, noise, exposure, lens_json, products,
+                  lens_vignetting=True):
     """Each source's missing in-focus image is added to the plate first (it feeds the PSF / veil convolution); every source in
     frame then gets its ghost layer, scaled in the chain by E_src and the relative illumination at its position."""
     hdr = np.asarray(hdr_rgb)
@@ -189,12 +195,12 @@ def _render_flare(hdr_rgb, sources, camera, f_number, *, quality, iso, seed, noi
         recs.append(rec)
     t2 = time.perf_counter()
     out = cc.apply_camera_chain(plate, chain_sources, P.psf, P.veil, f_number, iso=iso, exposure=exposure, seed=seed,
-                                efl_mm=P.efl, sensor_width_mm=P.sensor_width_mm, vignette=P.ri, lca=P.lca, noise=noise)
+                                efl_mm=P.efl, sensor_width_mm=P.sensor_width_mm, vignette=P.ri if lens_vignetting else np.ones_like(P.ri), lca=P.lca, noise=noise)
     out = np.maximum(out, 0.0)  # spectral->Rec.709 can leave tiny negatives; clamp after compositing
     warn = list(dict.fromkeys(w for s in sources for w in s.warnings))
-    cw = coverage_warning(camera, lens_json)
+    cw = coverage_warning(camera, lens_json) if lens_vignetting else None
     if cw:
         warn.append(cw)
-    info = {"f_number": f_number, "quality": quality, "supersample": 1, "lens_products_s": P.seconds, "chain_s": time.perf_counter() - t2,
+    info = {"f_number": f_number, "quality": quality, "supersample": 1, "lens_vignetting": bool(lens_vignetting), "lens_products_s": P.seconds, "chain_s": time.perf_counter() - t2,
             "sources": recs, "warnings": warn}
     return out.astype(np.float32), info

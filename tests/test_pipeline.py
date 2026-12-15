@@ -46,3 +46,18 @@ def test_wide_camera_renders_with_warning():
     out, info = pl.render_flare(_plate(cam), [src], cam, 11.0, quality="preview", noise=False)
     assert np.isfinite(out).all() and out.shape == (180, 320, 3)
     assert any("wider than the lens model covers" in w for w in info["warnings"])
+
+
+def test_vignetting_switch():
+    """lens_vignetting=False (artistic): no darkening toward the corners, no coverage warning; default stays physical."""
+    cam = S.CameraModel(320, 180, 35, 36)
+    flat = np.full((180, 320, 3), 0.5, np.float32)
+    on, i_on = pl.render_flare(flat, [], cam, 11.0, quality="preview", noise=False)
+    off, i_off = pl.render_flare(flat, [], cam, 11.0, quality="preview", noise=False, lens_vignetting=False)
+    centre = lambda a: a[80:100, 150:170].mean()  # noqa: E731
+    corner = lambda a: a[:10, :10].mean()  # noqa: E731
+    assert corner(on) / centre(on) < 0.4                       # 35 mm: the 50 mm lens's field edge, a dark ring
+    assert corner(off) / centre(off) == pytest.approx(1.0, abs=0.03)
+    assert i_on["lens_vignetting"] and not i_off["lens_vignetting"]
+    assert any("turn lens vignetting off" in w for w in i_on["warnings"])
+    assert not any("wider than the lens" in w for w in i_off["warnings"])

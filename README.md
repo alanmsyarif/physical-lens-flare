@@ -42,6 +42,9 @@ python scripts/flare_blend.py my_scene.blend --out renders/my_shot --quality pre
 The command writes `my_shot.exr` (scene-linear, flare included), `my_shot.png` (Blender's AgX view) and `my_shot.json` (sources, timings
 and plain-language warnings, such as "the sun is outside the frame" or "area lights are not supported yet").
 
+Below about 40 mm focal length the frame reaches past this 50 mm lens's field, so the corners darken strongly. The engine warns
+you. `--no-vignetting` (artistic, not physical) leaves out the lens's darkening toward the frame edge.
+
 In Cycles, the sun's visibility comes from the renderer itself, so leaves with transparent textures, glass and depth of field are all
 accounted for. A temporary AOV is added, and removed after the render. How this was checked: `research/scene_lights/`.
 
