@@ -26,3 +26,33 @@ validation/ghost_atlas_preview.png
 Thumbs.db
 .vscode/
 .idea/
+
+# Ruflo local secrets and runtime data
+.env
+.env.local
+.env.*.local
+.claude-flow/data/
+.claude-flow/logs/
+.claude-flow/sessions/
+
+# Codex local configuration
+.codex/
+# Claude Flow runtime data
+# Environment variables
+
+# v3 photographic plate scene (scripts/build_scene_v3.py rebuilds all of it; the Poly Haven assets are downloaded, not committed)
+research/scene_v3/assets/
+research/scene_v3/_work/
+blend/v3_rogland_scene.blend
+
+# v3 research: bulky downloads and caches (each is rebuilt by the script that made it; see research/*/REPORT.md)
+research/.venv-rayoptics/
+research/hdri/
+research/hdri_screen/
+research/commons_api/
+research/commons_thumbs/
+research/commons_sheets/
+research/reference_candidates/
+research/reference_photos_review/
+research/polyhaven_api/
+research/cycles_gt/*.npz

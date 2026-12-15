@@ -1,0 +1,125 @@
+{
+ "source_xy_mm": [
+  8.0,
+  3.0
+ ],
+ "d_cam": [
+  -0.15836755408567954,
+  -0.05938783278212983,
+  0.985592615196746
+ ],
+ "f_number": 5.6,
+ "size": [
+  1920,
+  1080
+ ],
+ "wall_s": 23.191671000036877,
+ "scout_s": 7.722092300013173,
+ "render_s": 14.286641199956648,
+ "rays_total": 151852992,
+ "n_paths": 136,
+ "n_kept": 29,
+ "n_skipped": 92,
+ "n_dead": 15,
+ "skipped_energy_rel": 0.00013366386008326406,
+ "layer_sum_rgb": [
+  0.0014488633023574948,
+  0.0006982455379329622,
+  0.0030227345414459705
+ ],
+ "out_of_gamut_negative_sum": [
+  -1.8046593428287046e-05,
+  -6.660742428824212e-05,
+  -3.6709892959803637e-07
+ ],
+ "brightest": [
+  {
+   "path": "SENSOR / S13_IRCUT_front",
+   "energy_rel": 0.00042883746021974843,
+   "peak_irradiance": 5.496807898855316e-07,
+   "area_px": 2064.2762457627878,
+   "ringing": true
+  },
+  {
+   "path": "SENSOR / S12_G7_rear",
+   "energy_rel": 0.00010951267946117346,
+   "peak_irradiance": 2.4570556389157695e-09,
+   "area_px": 371026.9854405538,
+   "ringing": true
+  },
+  {
+   "path": "SENSOR / S11_G7_front",
+   "energy_rel": 0.0001025528342688738,
+   "peak_irradiance": 2.5904097490056306e-06,
+   "area_px": 2815.007439498091,
+   "ringing": true
+  },
+  {
+   "path": "SENSOR / S16_COVER_rear",
+   "energy_rel": 7.703283780668442e-05,
+   "peak_irradiance": 5.748005942192738e-06,
+   "area_px": 114.96990004341306,
+   "ringing": true
+  },
+  {
+   "path": "SENSOR / S15_COVER_front",
+   "energy_rel": 7.679433665839286e-05,
+   "peak_irradiance": 1.3250091993852831e-06,
+   "area_px": 428.7687044573492,
+   "ringing": true
+  },
+  {
+   "path": "SENSOR / S14_IRCUT_rear",
+   "energy_rel": 7.667951923471236e-05,
+   "peak_irradiance": 7.5802863763257e-07,
+   "area_px": 918.0522619617301,
+   "ringing": true
+  },
+  {
+   "path": "SENSOR / S09_G6_front",
+   "energy_rel": 5.640936129969606e-05,
+   "peak_irradiance": 8.50205651490914e-08,
+   "area_px": 22817.430949902962,
+   "ringing": true
+  },
+  {
+   "path": "S13_IRCUT_front / S11_G7_front",
+   "energy_rel": 2.0949313636504997e-05,
+   "peak_irradiance": 1.23653776813404e-07,
+   "area_px": 6606.511553613546,
+   "ringing": true
+  },
+  {
+   "path": "SENSOR / S02_G1_rear",
+   "energy_rel": 1.1359986121254572e-05,
+   "peak_irradiance": 6.342482676213299e-09,
+   "area_px": 7738.112452303852,
+   "ringing": true
+  },
+  {
+   "path": "S14_IRCUT_rear / S13_IRCUT_front",
+   "energy_rel": 1.1085472363006985e-05,
+   "peak_irradiance": 3.287177326298222e-07,
+   "area_px": 325.87195093272913,
+   "ringing": true
+  },
+  {
+   "path": "S15_COVER_front / S13_IRCUT_front",
+   "energy_rel": 1.1017049352475753e-05,
+   "peak_irradiance": 1.5125511686789223e-07,
+   "area_px": 765.6791858893613,
+   "ringing": true
+  },
+  {
+   "path": "S16_COVER_rear / S13_IRCUT_front",
+   "energy_rel": 1.096844161930371e-05,
+   "peak_irradiance": 8.958994196139106e-08,
+   "area_px": 1421.8412301218427,
+   "ringing": true
+  }
+ ],
+ "primary_image_xy_mm": [
+  7.999999994357643,
+  2.999999997884117
+ ]
+}

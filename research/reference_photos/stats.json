@@ -1,0 +1,4575 @@
+{
+ "photos": [
+  {
+   "file": "To_the_Sun.jpg",
+   "analysis_size": [
+    1600,
+    1067
+   ],
+   "file_size": [
+    1920,
+    1280
+   ],
+   "crop_factor": 1.0,
+   "diag_fov_deg": 46.8,
+   "source": {
+    "x_px": 927.8,
+    "y_px": 452.3,
+    "x_frac": 0.5799,
+    "y_frac": 0.4239,
+    "core_radius_px": 80.5,
+    "core_radius_frac_diag": 0.0419,
+    "core_area_px": 20366,
+    "method": "auto-blob",
+    "in_frame": true,
+    "dist_to_centre_frac_diag": 0.0787,
+    "field_angle_deg": 3.68
+   },
+   "exposure": {
+    "f_number": 1.2,
+    "focal_length_mm": 50.0,
+    "exposure_time": "1/3200 s",
+    "iso": 100.0,
+    "camera": "Canon EOS 5D Mark III",
+    "lens": "EF50mm f/1.2L USM"
+   },
+   "framing": "native",
+   "ghosts_usable": true,
+   "note": "f/1.2 wide open, 5D III: no spikes, soft orange ghost disc at t~-1, faint red ring concentric with the sun (radius ~0.2 diag), big warm veil",
+   "starburst": {
+    "n_rings": 10,
+    "rings_used_px": [
+     241.5,
+     266.1,
+     293.1,
+     322.9,
+     355.7,
+     391.8,
+     431.6,
+     475.4,
+     523.7,
+     576.9
+    ],
+    "harmonic": 15.5,
+    "tallest_peak_harmonic": 15.5,
+    "harmonic_peak_over_median": 2.61,
+    "half_harmonic_power": null,
+    "harmonic_top": [
+     [
+      15.5,
+      2.61
+     ],
+     [
+      17.5,
+      2.39
+     ],
+     [
+      7.5,
+      2.04
+     ],
+     [
+      13.5,
+      1.96
+     ]
+    ],
+    "spike_angles_deg": [],
+    "spacing": null,
+    "spike_count_est": null,
+    "spike_clear": false,
+    "spike_length_over_diag": null,
+    "spike_excess_slope_logV_vs_logr": null
+   },
+   "ghosts": {
+    "source_to_centre_frac_diag": 0.0788,
+    "ghost_source": "manual (human-curated positions snapped to local max contrast, automatic photometry)",
+    "n_proposals": 1,
+    "axis_valid": true,
+    "ghosts": [
+     {
+      "id": 0,
+      "t_along_axis": -1.047,
+      "perp_offset_frac_diag": -0.0099,
+      "radius_frac_diag": 0.035,
+      "local_contrast_ratio": 6.868,
+      "lift_stops": 2.78,
+      "added_luminance_lin": 0.2639,
+      "hue_deg": 19.0,
+      "saturation": 0.946,
+      "hue_name": "orange",
+      "tier": "strong",
+      "centre_xy_frac": [
+       0.41,
+       0.565
+      ],
+      "added_rgb_lin": [
+       0.5617,
+       0.199,
+       0.0306
+      ],
+      "bg_luminance_lin": 0.045,
+      "axis_z": null,
+      "radius_deg": 1.638
+     }
+    ],
+    "axis_unit": [
+     0.8424409778019828,
+     -0.5387886403034488
+    ],
+    "n_strong": 1,
+    "n_moderate": 0,
+    "n_faint": 0,
+    "n_visible": 1
+   },
+   "veiling_halo": {
+    "radial_bins": [
+     {
+      "r_in": 0.03,
+      "r_out": 0.06,
+      "n": 31380,
+      "p1": 0.54604,
+      "p5": 0.6823,
+      "p50": 0.91947,
+      "p5_srgb8": 215
+     },
+     {
+      "r_in": 0.06,
+      "r_out": 0.1,
+      "n": 74355,
+      "p1": 0.15491,
+      "p5": 0.2016,
+      "p50": 0.59042,
+      "p5_srgb8": 124
+     },
+     {
+      "r_in": 0.1,
+      "r_out": 0.15,
+      "n": 145240,
+      "p1": 0.05552,
+      "p5": 0.06488,
+      "p50": 0.42078,
+      "p5_srgb8": 72
+     },
+     {
+      "r_in": 0.15,
+      "r_out": 0.22,
+      "n": 300932,
+      "p1": 0.02137,
+      "p5": 0.02358,
+      "p50": 0.28072,
+      "p5_srgb8": 42
+     },
+     {
+      "r_in": 0.22,
+      "r_out": 0.32,
+      "n": 534327,
+      "p1": 0.01434,
+      "p5": 0.01495,
+      "p50": 0.02706,
+      "p5_srgb8": 33
+     },
+     {
+      "r_in": 0.32,
+      "r_out": 0.45,
+      "n": 473887,
+      "p1": 0.01166,
+      "p5": 0.01234,
+      "p50": 0.0163,
+      "p5_srgb8": 29
+     },
+     {
+      "r_in": 0.45,
+      "r_out": 0.65,
+      "n": 136623,
+      "p1": 0.01166,
+      "p5": 0.01208,
+      "p50": 0.01348,
+      "p5_srgb8": 29
+     }
+    ],
+    "global_p1_lin": 0.01166,
+    "global_p01_lin": 0.01166,
+    "frac_pixels_black_le_2_of_255": 0.0,
+    "near_p5_lin": 0.2016,
+    "far_p5_lin": 0.01221,
+    "near_minus_far_p5_lin": 0.18939,
+    "near_over_far_p5": 16.51,
+    "halo_inner": {
+     "rgb_lin": [
+      0.8714,
+      0.4287,
+      0.2542
+     ],
+     "hue_deg": 17.0,
+     "saturation": 0.708,
+     "hue_name": "orange",
+     "luminance_lin": 0.5102,
+     "r_lo_px": 104.7,
+     "r_hi_px": 244.5
+    },
+    "halo_mid_4_10pct_diag": {
+     "rgb_lin": [
+      0.9911,
+      0.6038,
+      0.3095
+     ],
+     "hue_deg": 25.9,
+     "saturation": 0.688,
+     "hue_name": "orange",
+     "luminance_lin": 0.6649
+    },
+    "halo_radius_frac_diag": {
+     "r50": 0.1603904596143683,
+     "r10": 0.2506649053976161,
+     "r01": 0.35828245081731047
+    },
+    "halo_profile": [
+     [
+      0.0657,
+      0.706
+     ],
+     [
+      0.0718,
+      0.6518
+     ],
+     [
+      0.0785,
+      0.5969
+     ],
+     [
+      0.0858,
+      0.5473
+     ],
+     [
+      0.0939,
+      0.5078
+     ],
+     [
+      0.1026,
+      0.4644
+     ],
+     [
+      0.1122,
+      0.4277
+     ],
+     [
+      0.1227,
+      0.4139
+     ],
+     [
+      0.1342,
+      0.3859
+     ],
+     [
+      0.1467,
+      0.3806
+     ],
+     [
+      0.1604,
+      0.3438
+     ],
+     [
+      0.1754,
+      0.2743
+     ],
+     [
+      0.1918,
+      0.2498
+     ],
+     [
+      0.2097,
+      0.22
+     ],
+     [
+      0.2293,
+      0.189
+     ],
+     [
+      0.2507,
+      0.0318
+     ],
+     [
+      0.2741,
+      0.0252
+     ],
+     [
+      0.2997,
+      0.0217
+     ],
+     [
+      0.3277,
+      0.0197
+     ],
+     [
+      0.3583,
+      0.0172
+     ],
+     [
+      0.3917,
+      0.0162
+     ],
+     [
+      0.4283,
+      0.0154
+     ],
+     [
+      0.4684,
+      0.0137
+     ],
+     [
+      0.5121,
+      0.0128
+     ],
+     [
+      0.5599,
+      0.0123
+     ]
+    ]
+   },
+   "spike_length_deg": null
+  },
+  {
+   "file": "Protected_intersection_on_Scott_with_strong_lens_flare.jpg",
+   "analysis_size": [
+    1600,
+    2400
+   ],
+   "file_size": [
+    1920,
+    2880
+   ],
+   "crop_factor": 1.51,
+   "diag_fov_deg": 44.4,
+   "source": {
+    "x_px": 483.2,
+    "y_px": 383.8,
+    "x_frac": 0.302,
+    "y_frac": 0.1599,
+    "core_radius_px": 106.9,
+    "core_radius_frac_diag": 0.0371,
+    "core_area_px": 35925,
+    "method": "auto-blob",
+    "in_frame": true,
+    "dist_to_centre_frac_diag": 0.3035,
+    "field_angle_deg": 13.48
+   },
+   "exposure": {
+    "f_number": 2.0,
+    "focal_length_mm": 35.0,
+    "exposure_time": "1/2900 s",
+    "iso": 400.0,
+    "camera": "FUJIFILM X-T10",
+    "lens": null
+   },
+   "framing": "native",
+   "ghosts_usable": true,
+   "note": "hazy backlit street, strong veil and crepuscular rays; no unambiguous disc ghost; lens unknown (35 mm f/2)",
+   "starburst": {
+    "n_rings": 5,
+    "rings_used_px": [
+     320.8,
+     358.2,
+     400.0,
+     446.6,
+     498.6
+    ],
+    "harmonic": 7.0,
+    "tallest_peak_harmonic": 7.0,
+    "harmonic_peak_over_median": 2.12,
+    "half_harmonic_power": null,
+    "harmonic_top": [
+     [
+      7.0,
+      2.12
+     ],
+     [
+      38.0,
+      2.09
+     ],
+     [
+      15.5,
+      1.87
+     ],
+     [
+      11.0,
+      1.74
+     ]
+    ],
+    "spike_angles_deg": [],
+    "spacing": null,
+    "spike_count_est": null,
+    "spike_clear": false,
+    "spike_length_over_diag": null,
+    "spike_excess_slope_logV_vs_logr": null
+   },
+   "ghosts": {
+    "source_to_centre_frac_diag": 0.3035,
+    "axis_valid": false,
+    "ghosts": [],
+    "ghost_source": "skipped",
+    "note": "curated: no unambiguous lens ghost visible (scene texture / crop makes axis analysis unreliable)"
+   },
+   "veiling_halo": {
+    "radial_bins": [
+     {
+      "r_in": 0.03,
+      "r_out": 0.06,
+      "n": 70578,
+      "p1": 0.74333,
+      "p5": 0.81165,
+      "p50": 0.95731,
+      "p5_srgb8": 233
+     },
+     {
+      "r_in": 0.06,
+      "r_out": 0.1,
+      "n": 167288,
+      "p1": 0.50136,
+      "p5": 0.55431,
+      "p50": 0.81972,
+      "p5_srgb8": 196
+     },
+     {
+      "r_in": 0.1,
+      "r_out": 0.15,
+      "n": 313729,
+      "p1": 0.30176,
+      "p5": 0.37766,
+      "p50": 0.63282,
+      "p5_srgb8": 165
+     },
+     {
+      "r_in": 0.15,
+      "r_out": 0.22,
+      "n": 428868,
+      "p1": 0.19204,
+      "p5": 0.22731,
+      "p50": 0.37781,
+      "p5_srgb8": 131
+     },
+     {
+      "r_in": 0.22,
+      "r_out": 0.32,
+      "n": 620255,
+      "p1": 0.06024,
+      "p5": 0.07732,
+      "p50": 0.15248,
+      "p5_srgb8": 79
+     },
+     {
+      "r_in": 0.32,
+      "r_out": 0.45,
+      "n": 845380,
+      "p1": 0.01406,
+      "p5": 0.02029,
+      "p50": 0.07089,
+      "p5_srgb8": 39
+     },
+     {
+      "r_in": 0.45,
+      "r_out": 0.65,
+      "n": 1003609,
+      "p1": 0.0095,
+      "p5": 0.01243,
+      "p50": 0.02971,
+      "p5_srgb8": 29
+     },
+     {
+      "r_in": 0.65,
+      "r_out": 1.2,
+      "n": 366773,
+      "p1": 0.00364,
+      "p5": 0.0049,
+      "p50": 0.0105,
+      "p5_srgb8": 15
+     }
+    ],
+    "global_p1_lin": 0.00594,
+    "global_p01_lin": 0.00366,
+    "frac_pixels_black_le_2_of_255": 0.0,
+    "near_p5_lin": 0.55431,
+    "far_p5_lin": 0.01243,
+    "near_minus_far_p5_lin": 0.54188,
+    "near_over_far_p5": 44.59,
+    "halo_inner": {
+     "rgb_lin": [
+      1.0,
+      0.7991,
+      0.3419
+     ],
+     "hue_deg": 41.7,
+     "saturation": 0.658,
+     "hue_name": "orange",
+     "luminance_lin": 0.8088,
+     "r_lo_px": 139.0,
+     "r_hi_px": 323.8
+    },
+    "halo_mid_4_10pct_diag": {
+     "rgb_lin": [
+      1.0,
+      0.855,
+      0.3763
+     ],
+     "hue_deg": 46.1,
+     "saturation": 0.624,
+     "hue_name": "yellow",
+     "luminance_lin": 0.8513
+    },
+    "halo_radius_frac_diag": {
+     "r50": 0.17963329681257553,
+     "r10": 0.31536904359075196,
+     "r01": 0.5536703685793678
+    },
+    "halo_profile": [
+     [
+      0.0583,
+      0.9115
+     ],
+     [
+      0.064,
+      0.8815
+     ],
+     [
+      0.0703,
+      0.8502
+     ],
+     [
+      0.0772,
+      0.8367
+     ],
+     [
+      0.0848,
+      0.8052
+     ],
+     [
+      0.0932,
+      0.7617
+     ],
+     [
+      0.1023,
+      0.7321
+     ],
+     [
+      0.1124,
+      0.6891
+     ],
+     [
+      0.1234,
+      0.6379
+     ],
+     [
+      0.1356,
+      0.5914
+     ],
+     [
+      0.1489,
+      0.5414
+     ],
+     [
+      0.1635,
+      0.4817
+     ],
+     [
+      0.1796,
+      0.3843
+     ],
+     [
+      0.1973,
+      0.3123
+     ],
+     [
+      0.2167,
+      0.2549
+     ],
+     [
+      0.238,
+      0.2044
+     ],
+     [
+      0.2614,
+      0.1588
+     ],
+     [
+      0.2871,
+      0.124
+     ],
+     [
+      0.3154,
+      0.0959
+     ],
+     [
+      0.3464,
+      0.0752
+     ],
+     [
+      0.3804,
+      0.0592
+     ],
+     [
+      0.4179,
+      0.0676
+     ],
+     [
+      0.459,
+      0.0538
+     ],
+     [
+      0.5041,
+      0.0397
+     ],
+     [
+      0.5537,
+      0.0294
+     ],
+     [
+      0.6081,
+      0.0189
+     ],
+     [
+      0.6679,
+      0.0121
+     ]
+    ]
+   },
+   "spike_length_deg": null
+  },
+  {
+   "file": "Flickr_-_paul_bica_-_sunset_above_the_clouds.jpg",
+   "analysis_size": [
+    1600,
+    1200
+   ],
+   "file_size": [
+    1920,
+    1440
+   ],
+   "crop_factor": 2.0,
+   "diag_fov_deg": 20.4,
+   "source": {
+    "x_px": 448.5,
+    "y_px": 378.4,
+    "x_frac": 0.2803,
+    "y_frac": 0.3153,
+    "core_radius_px": 11.4,
+    "core_radius_frac_diag": 0.0057,
+    "core_area_px": 407,
+    "method": "auto-peak",
+    "in_frame": true,
+    "dist_to_centre_frac_diag": 0.2078,
+    "field_angle_deg": 4.25
+   },
+   "exposure": {
+    "f_number": 4.0,
+    "focal_length_mm": 60.0,
+    "exposure_time": "1/60 s",
+    "iso": 100.0,
+    "camera": "E-5",
+    "lens": null
+   },
+   "framing": "native",
+   "ghosts_usable": true,
+   "note": "HDR tone-mapped (Photoshop CS4), saturation boosted; one very saturated magenta ghost disc with violet halo at t~-1",
+   "starburst": {
+    "n_rings": 9,
+    "rings_used_px": [
+     40.0,
+     54.0,
+     73.0,
+     98.6,
+     133.3,
+     180.1,
+     243.3,
+     328.7,
+     444.1
+    ],
+    "harmonic": 24.5,
+    "tallest_peak_harmonic": 24.5,
+    "harmonic_peak_over_median": 1.77,
+    "half_harmonic_power": null,
+    "harmonic_top": [
+     [
+      24.5,
+      1.77
+     ],
+     [
+      20.5,
+      1.72
+     ],
+     [
+      34.5,
+      1.68
+     ],
+     [
+      26.5,
+      1.59
+     ]
+    ],
+    "spike_angles_deg": [],
+    "spacing": null,
+    "spike_count_est": null,
+    "spike_clear": false,
+    "spike_length_over_diag": null,
+    "spike_excess_slope_logV_vs_logr": null
+   },
+   "ghosts": {
+    "source_to_centre_frac_diag": 0.2078,
+    "ghost_source": "manual (human-curated positions snapped to local max contrast, automatic photometry)",
+    "n_proposals": 1,
+    "axis_valid": true,
+    "ghosts": [
+     {
+      "id": 0,
+      "t_along_axis": -0.994,
+      "perp_offset_frac_diag": 0.0025,
+      "radius_frac_diag": 0.056,
+      "local_contrast_ratio": 5.297,
+      "lift_stops": 2.405,
+      "added_luminance_lin": 0.1033,
+      "hue_deg": 346.5,
+      "saturation": 0.98,
+      "hue_name": "red",
+      "tier": "strong",
+      "centre_xy_frac": [
+       0.72,
+       0.68
+      ],
+      "added_rgb_lin": [
+       0.4234,
+       0.0083,
+       0.1017
+      ],
+      "bg_luminance_lin": 0.024,
+      "axis_z": null,
+      "radius_deg": 1.145
+     }
+    ],
+    "axis_unit": [
+     -0.8458906343811813,
+     -0.5333563861680131
+    ],
+    "n_strong": 1,
+    "n_moderate": 0,
+    "n_faint": 0,
+    "n_visible": 1
+   },
+   "veiling_halo": {
+    "radial_bins": [
+     {
+      "r_in": 0.03,
+      "r_out": 0.06,
+      "n": 33926,
+      "p1": 0.1289,
+      "p5": 0.15185,
+      "p50": 0.38389,
+      "p5_srgb8": 109
+     },
+     {
+      "r_in": 0.06,
+      "r_out": 0.1,
+      "n": 80414,
+      "p1": 0.02713,
+      "p5": 0.0365,
+      "p50": 0.21325,
+      "p5_srgb8": 54
+     },
+     {
+      "r_in": 0.1,
+      "r_out": 0.15,
+      "n": 157114,
+      "p1": 0.00623,
+      "p5": 0.01209,
+      "p50": 0.14093,
+      "p5_srgb8": 29
+     },
+     {
+      "r_in": 0.15,
+      "r_out": 0.22,
+      "n": 306972,
+      "p1": 0.00304,
+      "p5": 0.00569,
+      "p50": 0.06839,
+      "p5_srgb8": 17
+     },
+     {
+      "r_in": 0.22,
+      "r_out": 0.32,
+      "n": 391169,
+      "p1": 0.00043,
+      "p5": 0.00112,
+      "p50": 0.02882,
+      "p5_srgb8": 4
+     },
+     {
+      "r_in": 0.32,
+      "r_out": 0.45,
+      "n": 503545,
+      "p1": 0.0,
+      "p5": 0.00035,
+      "p50": 0.03026,
+      "p5_srgb8": 1
+     },
+     {
+      "r_in": 0.45,
+      "r_out": 0.65,
+      "n": 421154,
+      "p1": 0.00449,
+      "p5": 0.0068,
+      "p50": 0.03311,
+      "p5_srgb8": 20
+     },
+     {
+      "r_in": 0.65,
+      "r_out": 1.2,
+      "n": 14394,
+      "p1": 0.0005,
+      "p5": 0.00243,
+      "p50": 0.01686,
+      "p5_srgb8": 8
+     }
+    ],
+    "global_p1_lin": 0.00015,
+    "global_p01_lin": 0.0,
+    "frac_pixels_black_le_2_of_255": 0.0223,
+    "near_p5_lin": 0.0365,
+    "far_p5_lin": 0.00243,
+    "near_minus_far_p5_lin": 0.03407,
+    "near_over_far_p5": 15.02,
+    "halo_inner": {
+     "rgb_lin": [
+      1.0,
+      0.9387,
+      0.0003
+     ],
+     "hue_deg": 56.3,
+     "saturation": 1.0,
+     "hue_name": "yellow",
+     "luminance_lin": 0.884,
+     "r_lo_px": 14.8,
+     "r_hi_px": 37.1
+    },
+    "halo_mid_4_10pct_diag": {
+     "rgb_lin": [
+      0.6654,
+      0.1248,
+      0.0382
+     ],
+     "hue_deg": 8.3,
+     "saturation": 0.943,
+     "hue_name": "red",
+     "luminance_lin": 0.2335
+    },
+    "halo_radius_frac_diag": {
+     "r50": 0.03418067946867845,
+     "r10": 0.1748239304550393,
+     "r01": 0.2423064180728748
+    },
+    "halo_profile": [
+     [
+      0.0093,
+      0.926
+     ],
+     [
+      0.0109,
+      0.9219
+     ],
+     [
+      0.0128,
+      0.9026
+     ],
+     [
+      0.0151,
+      0.8136
+     ],
+     [
+      0.0178,
+      0.707
+     ],
+     [
+      0.0209,
+      0.6074
+     ],
+     [
+      0.0247,
+      0.5536
+     ],
+     [
+      0.029,
+      0.4893
+     ],
+     [
+      0.0342,
+      0.4305
+     ],
+     [
+      0.0402,
+      0.3929
+     ],
+     [
+      0.0474,
+      0.3677
+     ],
+     [
+      0.0558,
+      0.3332
+     ],
+     [
+      0.0657,
+      0.2797
+     ],
+     [
+      0.0773,
+      0.2312
+     ],
+     [
+      0.091,
+      0.1946
+     ],
+     [
+      0.1071,
+      0.1689
+     ],
+     [
+      0.1261,
+      0.1392
+     ],
+     [
+      0.1485,
+      0.1334
+     ],
+     [
+      0.1748,
+      0.1189
+     ],
+     [
+      0.2058,
+      0.0556
+     ],
+     [
+      0.2423,
+      0.0386
+     ],
+     [
+      0.2853,
+      0.0262
+     ],
+     [
+      0.3358,
+      0.0215
+     ],
+     [
+      0.3954,
+      0.0327
+     ],
+     [
+      0.4655,
+      0.044
+     ],
+     [
+      0.548,
+      0.0321
+     ],
+     [
+      0.6451,
+      0.0242
+     ]
+    ]
+   },
+   "spike_length_deg": null
+  },
+  {
+   "file": "Elderflower_Red_256963183_.jpeg",
+   "analysis_size": [
+    1600,
+    1068
+   ],
+   "file_size": [
+    1920,
+    1282
+   ],
+   "crop_factor": 1.5,
+   "diag_fov_deg": 23.3,
+   "source": {
+    "x_px": 178.6,
+    "y_px": 64.0,
+    "x_frac": 0.1116,
+    "y_frac": 0.0599,
+    "core_radius_px": 118.3,
+    "core_radius_frac_diag": 0.0615,
+    "core_area_px": 43977,
+    "method": "auto-peak",
+    "in_frame": true,
+    "dist_to_centre_frac_diag": 0.405,
+    "field_angle_deg": 9.43
+   },
+   "exposure": {
+    "f_number": 4.0,
+    "focal_length_mm": 70.0,
+    "exposure_time": "1/640 s",
+    "iso": 100.0,
+    "camera": "NIKON D3400",
+    "lens": null
+   },
+   "framing": "source_at_edge",
+   "ghosts_usable": true,
+   "note": "sun clipped at top-left corner (true centre outside frame); big diffuse red-brown glow and dark red-brown soft discs around/below the sun (f/4, 70 mm) but no ghost isolated cleanly from the flowers, so ghost numbers skipped",
+   "starburst": {
+    "n_rings": 0,
+    "spike_count": null,
+    "note": "no valid rings (source too close to frame edge)"
+   },
+   "ghosts": {
+    "source_to_centre_frac_diag": 0.405,
+    "axis_valid": false,
+    "ghosts": [],
+    "ghost_source": "skipped",
+    "note": "curated: no unambiguous lens ghost visible (scene texture / crop makes axis analysis unreliable)"
+   },
+   "veiling_halo": {
+    "radial_bins": [
+     {
+      "r_in": 0.03,
+      "r_out": 0.06,
+      "n": 24533,
+      "p1": 0.42228,
+      "p5": 0.65405,
+      "p50": 1.0,
+      "p5_srgb8": 211
+     },
+     {
+      "r_in": 0.06,
+      "r_out": 0.1,
+      "n": 46227,
+      "p1": 0.07138,
+      "p5": 0.08625,
+      "p50": 0.43214,
+      "p5_srgb8": 83
+     },
+     {
+      "r_in": 0.1,
+      "r_out": 0.15,
+      "n": 62326,
+      "p1": 0.02097,
+      "p5": 0.02392,
+      "p50": 0.05582,
+      "p5_srgb8": 43
+     },
+     {
+      "r_in": 0.15,
+      "r_out": 0.22,
+      "n": 109338,
+      "p1": 0.01079,
+      "p5": 0.01288,
+      "p50": 0.02521,
+      "p5_srgb8": 30
+     },
+     {
+      "r_in": 0.22,
+      "r_out": 0.32,
+      "n": 204619,
+      "p1": 0.00621,
+      "p5": 0.00734,
+      "p50": 0.0267,
+      "p5_srgb8": 21
+     },
+     {
+      "r_in": 0.32,
+      "r_out": 0.45,
+      "n": 352329,
+      "p1": 0.00251,
+      "p5": 0.00295,
+      "p50": 0.00943,
+      "p5_srgb8": 10
+     },
+     {
+      "r_in": 0.45,
+      "r_out": 0.65,
+      "n": 564576,
+      "p1": 0.00201,
+      "p5": 0.00239,
+      "p50": 0.00434,
+      "p5_srgb8": 8
+     },
+     {
+      "r_in": 0.65,
+      "r_out": 1.2,
+      "n": 334386,
+      "p1": 0.0016,
+      "p5": 0.00201,
+      "p50": 0.00792,
+      "p5_srgb8": 7
+     }
+    ],
+    "global_p1_lin": 0.00199,
+    "global_p01_lin": 0.00147,
+    "frac_pixels_black_le_2_of_255": 0.0001,
+    "near_p5_lin": 0.08625,
+    "far_p5_lin": 0.00239,
+    "near_minus_far_p5_lin": 0.08386,
+    "near_over_far_p5": 36.09,
+    "halo_inner": {
+     "rgb_lin": [
+      0.1195,
+      0.0296,
+      0.0103
+     ],
+     "hue_deg": 10.6,
+     "saturation": 0.914,
+     "hue_name": "red",
+     "luminance_lin": 0.0473,
+     "r_lo_px": 153.8,
+     "r_hi_px": 357.9
+    },
+    "halo_mid_4_10pct_diag": {
+     "rgb_lin": [
+      0.9911,
+      0.8879,
+      0.1981
+     ],
+     "hue_deg": 52.2,
+     "saturation": 0.8,
+     "hue_name": "yellow",
+     "luminance_lin": 0.8601
+    },
+    "halo_radius_frac_diag": {
+     "r50": 0.11997189213317662,
+     "r10": 0.36985160465500655,
+     "r01": 0.39867962450767663
+    },
+    "halo_profile": [
+     [
+      0.0958,
+      0.1214
+     ],
+     [
+      0.1032,
+      0.0882
+     ],
+     [
+      0.1113,
+      0.0715
+     ],
+     [
+      0.12,
+      0.0612
+     ],
+     [
+      0.1293,
+      0.0511
+     ],
+     [
+      0.1394,
+      0.042
+     ],
+     [
+      0.1503,
+      0.0323
+     ],
+     [
+      0.162,
+      0.0263
+     ],
+     [
+      0.1746,
+      0.0225
+     ],
+     [
+      0.1882,
+      0.021
+     ],
+     [
+      0.2029,
+      0.0254
+     ],
+     [
+      0.2187,
+      0.033
+     ],
+     [
+      0.2357,
+      0.0324
+     ],
+     [
+      0.2541,
+      0.0271
+     ],
+     [
+      0.2739,
+      0.024
+     ],
+     [
+      0.2953,
+      0.0248
+     ],
+     [
+      0.3183,
+      0.0235
+     ],
+     [
+      0.3431,
+      0.0203
+     ],
+     [
+      0.3699,
+      0.0112
+     ],
+     [
+      0.3987,
+      0.0066
+     ],
+     [
+      0.4298,
+      0.0061
+     ],
+     [
+      0.4633,
+      0.0045
+     ],
+     [
+      0.4994,
+      0.0039
+     ],
+     [
+      0.5383,
+      0.0039
+     ],
+     [
+      0.5802,
+      0.006
+     ],
+     [
+      0.6255,
+      0.0049
+     ],
+     [
+      0.6742,
+      0.0079
+     ]
+    ]
+   },
+   "spike_length_deg": null
+  },
+  {
+   "file": "John_Dunn_Bridge_under_construction_on_11_November_2022_as_viewed_from_the_east_side_of_the_river_in_the_R_o_G.jpg",
+   "analysis_size": [
+    1600,
+    1067
+   ],
+   "file_size": [
+    1920,
+    1280
+   ],
+   "crop_factor": 1.0,
+   "diag_fov_deg": 63.4,
+   "source": {
+    "x_px": 262.0,
+    "y_px": 0.0,
+    "x_frac": 0.1638,
+    "y_frac": 0.0,
+    "core_radius_px": 2.0,
+    "core_radius_frac_diag": 0.001,
+    "core_area_px": 0,
+    "method": "auto-peak",
+    "in_frame": true,
+    "dist_to_centre_frac_diag": 0.394,
+    "field_angle_deg": 25.0
+   },
+   "exposure": {
+    "f_number": 6.3,
+    "focal_length_mm": 35.0,
+    "exposure_time": "1/125 s",
+    "iso": 200.0,
+    "camera": "SONY ILCE-7M3",
+    "lens": "35mm F1.4 DG HSM | Art 018"
+   },
+   "framing": "source_at_edge",
+   "ghosts_usable": true,
+   "note": "sun just outside top edge; chain of small yellow-green ghosts along the axis (Sigma 35 Art coatings)",
+   "starburst": {
+    "n_rings": 0,
+    "spike_count": null,
+    "note": "no valid rings (source too close to frame edge)"
+   },
+   "ghosts": {
+    "source_to_centre_frac_diag": 0.394,
+    "ghost_source": "manual (human-curated positions snapped to local max contrast, automatic photometry)",
+    "n_proposals": 3,
+    "axis_valid": true,
+    "ghosts": [
+     {
+      "id": 0,
+      "t_along_axis": 0.46,
+      "perp_offset_frac_diag": 0.0236,
+      "radius_frac_diag": 0.022,
+      "local_contrast_ratio": 1.885,
+      "lift_stops": 0.914,
+      "added_luminance_lin": 0.1404,
+      "hue_deg": 114.2,
+      "saturation": 0.88,
+      "hue_name": "green",
+      "tier": "strong",
+      "centre_xy_frac": [
+       0.3653,
+       0.2398
+      ],
+      "added_rgb_lin": [
+       0.0374,
+       0.183,
+       0.0219
+      ],
+      "bg_luminance_lin": 0.1587,
+      "axis_z": null,
+      "radius_deg": 1.396
+     },
+     {
+      "id": 1,
+      "t_along_axis": 0.371,
+      "perp_offset_frac_diag": 0.0175,
+      "radius_frac_diag": 0.02,
+      "local_contrast_ratio": 2.205,
+      "lift_stops": 1.141,
+      "added_luminance_lin": 0.1218,
+      "hue_deg": 103.8,
+      "saturation": 0.96,
+      "hue_name": "green",
+      "tier": "strong",
+      "centre_xy_frac": [
+       0.39,
+       0.292
+      ],
+      "added_rgb_lin": [
+       0.0467,
+       0.1557,
+       0.0063
+      ],
+      "bg_luminance_lin": 0.101,
+      "axis_z": null,
+      "radius_deg": 1.269
+     },
+     {
+      "id": 2,
+      "t_along_axis": 0.253,
+      "perp_offset_frac_diag": 0.012,
+      "radius_frac_diag": 0.007,
+      "local_contrast_ratio": 2.711,
+      "lift_stops": 1.439,
+      "added_luminance_lin": 0.1666,
+      "hue_deg": 103.3,
+      "saturation": 1.0,
+      "hue_name": "green",
+      "tier": "strong",
+      "centre_xy_frac": [
+       0.425,
+       0.358
+      ],
+      "added_rgb_lin": [
+       0.06,
+       0.2161,
+       -0.0098
+      ],
+      "bg_luminance_lin": 0.0974,
+      "axis_z": null,
+      "radius_deg": 0.444
+     }
+    ],
+    "axis_unit": [
+     -0.7097402985128443,
+     -0.7044634189699979
+    ],
+    "n_strong": 3,
+    "n_moderate": 0,
+    "n_faint": 0,
+    "n_visible": 3
+   },
+   "veiling_halo": {
+    "radial_bins": [
+     {
+      "r_in": 0.03,
+      "r_out": 0.06,
+      "n": 15748,
+      "p1": 0.47744,
+      "p5": 0.50646,
+      "p50": 0.66047,
+      "p5_srgb8": 189
+     },
+     {
+      "r_in": 0.06,
+      "r_out": 0.1,
+      "n": 37247,
+      "p1": 0.2412,
+      "p5": 0.27514,
+      "p50": 0.43557,
+      "p5_srgb8": 143
+     },
+     {
+      "r_in": 0.1,
+      "r_out": 0.15,
+      "n": 70626,
+      "p1": 0.11916,
+      "p5": 0.13773,
+      "p50": 0.25003,
+      "p5_srgb8": 104
+     },
+     {
+      "r_in": 0.15,
+      "r_out": 0.22,
+      "n": 115493,
+      "p1": 0.05653,
+      "p5": 0.07005,
+      "p50": 0.13032,
+      "p5_srgb8": 75
+     },
+     {
+      "r_in": 0.22,
+      "r_out": 0.32,
+      "n": 210012,
+      "p1": 0.02466,
+      "p5": 0.03451,
+      "p50": 0.07941,
+      "p5_srgb8": 52
+     },
+     {
+      "r_in": 0.32,
+      "r_out": 0.45,
+      "n": 358027,
+      "p1": 0.01449,
+      "p5": 0.02129,
+      "p50": 0.05477,
+      "p5_srgb8": 40
+     },
+     {
+      "r_in": 0.45,
+      "r_out": 0.65,
+      "n": 614507,
+      "p1": 0.01003,
+      "p5": 0.0157,
+      "p50": 0.04369,
+      "p5_srgb8": 34
+     },
+     {
+      "r_in": 0.65,
+      "r_out": 1.2,
+      "n": 280260,
+      "p1": 0.01,
+      "p5": 0.0144,
+      "p50": 0.03868,
+      "p5_srgb8": 32
+     }
+    ],
+    "global_p1_lin": 0.01157,
+    "global_p01_lin": 0.00618,
+    "frac_pixels_black_le_2_of_255": 0.0,
+    "near_p5_lin": 0.27514,
+    "far_p5_lin": 0.0157,
+    "near_minus_far_p5_lin": 0.25944,
+    "near_over_far_p5": 17.52,
+    "halo_inner": {
+     "rgb_lin": [
+      1.0,
+      0.9387,
+      0.8228
+     ],
+     "hue_deg": 39.2,
+     "saturation": 0.177,
+     "hue_name": "orange",
+     "luminance_lin": 0.9434,
+     "r_lo_px": 2.6,
+     "r_hi_px": 9.0
+    },
+    "halo_mid_4_10pct_diag": {
+     "rgb_lin": [
+      0.6939,
+      0.4508,
+      0.2051
+     ],
+     "hue_deg": 30.2,
+     "saturation": 0.704,
+     "hue_name": "orange",
+     "luminance_lin": 0.4847
+    }
+   },
+   "spike_length_deg": null
+  },
+  {
+   "file": "Sunset_of_Allier_02.jpg",
+   "analysis_size": [
+    1600,
+    1067
+   ],
+   "file_size": [
+    1920,
+    1280
+   ],
+   "crop_factor": 1.6,
+   "diag_fov_deg": 30.3,
+   "source": {
+    "x_px": 836.3,
+    "y_px": 342.8,
+    "x_frac": 0.5227,
+    "y_frac": 0.3213,
+    "core_radius_px": 107.2,
+    "core_radius_frac_diag": 0.0557,
+    "core_area_px": 36108,
+    "method": "hint+blob",
+    "in_frame": true,
+    "dist_to_centre_frac_diag": 0.1009,
+    "field_angle_deg": 3.06
+   },
+   "exposure": {
+    "f_number": 4.5,
+    "focal_length_mm": 50.0,
+    "exposure_time": "1/400 s",
+    "iso": 400.0,
+    "camera": "Canon EOS 1100D",
+    "lens": null
+   },
+   "framing": "native",
+   "ghosts_usable": true,
+   "note": "sun on horizon behind trees; single green core with orange halo ghost at t~-1.1",
+   "starburst": {
+    "n_rings": 10,
+    "rings_used_px": [
+     321.6,
+     343.2,
+     366.2,
+     390.8,
+     417.0,
+     445.0,
+     474.8,
+     506.7,
+     540.7,
+     576.9
+    ],
+    "harmonic": 6.0,
+    "tallest_peak_harmonic": 6.0,
+    "harmonic_peak_over_median": 2.55,
+    "half_harmonic_power": null,
+    "harmonic_top": [
+     [
+      6.0,
+      2.55
+     ],
+     [
+      16.0,
+      2.03
+     ],
+     [
+      34.0,
+      1.91
+     ],
+     [
+      26.5,
+      1.8
+     ]
+    ],
+    "spike_angles_deg": [],
+    "spacing": null,
+    "spike_count_est": null,
+    "spike_clear": false,
+    "spike_length_over_diag": null,
+    "spike_excess_slope_logV_vs_logr": null
+   },
+   "ghosts": {
+    "source_to_centre_frac_diag": 0.1012,
+    "ghost_source": "manual (human-curated positions snapped to local max contrast, automatic photometry)",
+    "n_proposals": 1,
+    "axis_valid": true,
+    "ghosts": [
+     {
+      "id": 0,
+      "t_along_axis": -1.124,
+      "perp_offset_frac_diag": -0.0038,
+      "radius_frac_diag": 0.03,
+      "local_contrast_ratio": 3.895,
+      "lift_stops": 1.962,
+      "added_luminance_lin": 0.3461,
+      "hue_deg": 57.7,
+      "saturation": 0.676,
+      "hue_name": "yellow",
+      "tier": "strong",
+      "centre_xy_frac": [
+       0.47,
+       0.7
+      ],
+      "added_rgb_lin": [
+       0.371,
+       0.3616,
+       0.12
+      ],
+      "bg_luminance_lin": 0.1196,
+      "axis_z": null,
+      "radius_deg": 0.908
+     }
+    ],
+    "axis_unit": [
+     0.18647427285396748,
+     -0.9824598442499236
+    ],
+    "n_strong": 1,
+    "n_moderate": 0,
+    "n_faint": 0,
+    "n_visible": 1
+   },
+   "veiling_halo": {
+    "radial_bins": [
+     {
+      "r_in": 0.03,
+      "r_out": 0.06,
+      "n": 31377,
+      "p1": 0.40849,
+      "p5": 0.45433,
+      "p50": 0.99191,
+      "p5_srgb8": 180
+     },
+     {
+      "r_in": 0.06,
+      "r_out": 0.1,
+      "n": 74367,
+      "p1": 0.2572,
+      "p5": 0.30326,
+      "p50": 0.51336,
+      "p5_srgb8": 150
+     },
+     {
+      "r_in": 0.1,
+      "r_out": 0.15,
+      "n": 145236,
+      "p1": 0.11224,
+      "p5": 0.14265,
+      "p50": 0.31912,
+      "p5_srgb8": 105
+     },
+     {
+      "r_in": 0.15,
+      "r_out": 0.22,
+      "n": 274069,
+      "p1": 0.05601,
+      "p5": 0.07193,
+      "p50": 0.19535,
+      "p5_srgb8": 76
+     },
+     {
+      "r_in": 0.22,
+      "r_out": 0.32,
+      "n": 458865,
+      "p1": 0.02,
+      "p5": 0.02812,
+      "p50": 0.07623,
+      "p5_srgb8": 47
+     },
+     {
+      "r_in": 0.32,
+      "r_out": 0.45,
+      "n": 605334,
+      "p1": 0.00898,
+      "p5": 0.01327,
+      "p50": 0.03577,
+      "p5_srgb8": 30
+     },
+     {
+      "r_in": 0.45,
+      "r_out": 0.65,
+      "n": 107496,
+      "p1": 0.00876,
+      "p5": 0.01067,
+      "p50": 0.02184,
+      "p5_srgb8": 27
+     }
+    ],
+    "global_p1_lin": 0.01045,
+    "global_p01_lin": 0.00728,
+    "frac_pixels_black_le_2_of_255": 0.0,
+    "near_p5_lin": 0.30326,
+    "far_p5_lin": 0.01197,
+    "near_minus_far_p5_lin": 0.29129,
+    "near_over_far_p5": 25.34,
+    "halo_inner": {
+     "rgb_lin": [
+      0.7231,
+      0.2195,
+      0.0648
+     ],
+     "hue_deg": 14.1,
+     "saturation": 0.91,
+     "hue_name": "red",
+     "luminance_lin": 0.3154,
+     "r_lo_px": 139.4,
+     "r_hi_px": 324.6
+    },
+    "halo_mid_4_10pct_diag": {
+     "rgb_lin": [
+      0.9823,
+      0.4793,
+      0.1221
+     ],
+     "hue_deg": 24.9,
+     "saturation": 0.876,
+     "hue_name": "orange",
+     "luminance_lin": 0.5605
+    },
+    "halo_radius_frac_diag": {
+     "r50": 0.16323546427870383,
+     "r10": 0.28317631910179114,
+     "r01": 0.49124636030763
+    },
+    "halo_profile": [
+     [
+      0.087,
+      0.4909
+     ],
+     [
+      0.0941,
+      0.4675
+     ],
+     [
+      0.1018,
+      0.4361
+     ],
+     [
+      0.1101,
+      0.3902
+     ],
+     [
+      0.1192,
+      0.3531
+     ],
+     [
+      0.1289,
+      0.3265
+     ],
+     [
+      0.1395,
+      0.2914
+     ],
+     [
+      0.1509,
+      0.2658
+     ],
+     [
+      0.1632,
+      0.2369
+     ],
+     [
+      0.1766,
+      0.2219
+     ],
+     [
+      0.1911,
+      0.1904
+     ],
+     [
+      0.2067,
+      0.1498
+     ],
+     [
+      0.2236,
+      0.1216
+     ],
+     [
+      0.2419,
+      0.0997
+     ],
+     [
+      0.2617,
+      0.076
+     ],
+     [
+      0.2832,
+      0.0637
+     ],
+     [
+      0.3064,
+      0.0595
+     ],
+     [
+      0.3314,
+      0.047
+     ],
+     [
+      0.3586,
+      0.0359
+     ],
+     [
+      0.3879,
+      0.0334
+     ],
+     [
+      0.4197,
+      0.0302
+     ],
+     [
+      0.4541,
+      0.0247
+     ],
+     [
+      0.4912,
+      0.0216
+     ],
+     [
+      0.5315,
+      0.0194
+     ],
+     [
+      0.575,
+      0.0153
+     ]
+    ]
+   },
+   "spike_length_deg": null
+  },
+  {
+   "file": "20220204_S_dliche_Fr_ttmaninger_Heide_04.jpg",
+   "analysis_size": [
+    1600,
+    1068
+   ],
+   "file_size": [
+    1920,
+    1282
+   ],
+   "crop_factor": 1.0,
+   "diag_fov_deg": 46.8,
+   "source": {
+    "x_px": 866.0,
+    "y_px": 456.0,
+    "x_frac": 0.5413,
+    "y_frac": 0.427,
+    "core_radius_px": 2.0,
+    "core_radius_frac_diag": 0.001,
+    "core_area_px": 0,
+    "method": "auto-peak",
+    "in_frame": true,
+    "dist_to_centre_frac_diag": 0.0531,
+    "field_angle_deg": 2.49
+   },
+   "exposure": {
+    "f_number": 5.6,
+    "focal_length_mm": 50.0,
+    "exposure_time": "1/1000 s",
+    "iso": 125.0,
+    "camera": "NIKON D750",
+    "lens": "50.0 mm f/1.8"
+   },
+   "framing": "native",
+   "ghosts_usable": true,
+   "note": "sun at horizon; one small orange ghost at t~-1; 7-blade 50 mm f/1.8 at f/5.6 gives a faint 14-ray star",
+   "starburst": {
+    "n_rings": 10,
+    "rings_used_px": [
+     38.5,
+     52.0,
+     70.2,
+     94.9,
+     128.2,
+     173.2,
+     234.0,
+     316.2,
+     427.2,
+     577.1
+    ],
+    "harmonic": 6.0,
+    "tallest_peak_harmonic": 6.0,
+    "harmonic_peak_over_median": 1.88,
+    "half_harmonic_power": null,
+    "harmonic_top": [
+     [
+      6.0,
+      1.88
+     ],
+     [
+      38.5,
+      1.73
+     ],
+     [
+      14.5,
+      1.67
+     ],
+     [
+      16.5,
+      1.54
+     ]
+    ],
+    "spike_angles_deg": [],
+    "spacing": null,
+    "spike_count_est": null,
+    "spike_clear": false,
+    "spike_length_over_diag": null,
+    "spike_excess_slope_logV_vs_logr": null
+   },
+   "ghosts": {
+    "source_to_centre_frac_diag": 0.0531,
+    "ghost_source": "manual (human-curated positions snapped to local max contrast, automatic photometry)",
+    "n_proposals": 1,
+    "axis_valid": true,
+    "ghosts": [
+     {
+      "id": 0,
+      "t_along_axis": -1.014,
+      "perp_offset_frac_diag": -0.0035,
+      "radius_frac_diag": 0.012,
+      "local_contrast_ratio": 7.397,
+      "lift_stops": 2.887,
+      "added_luminance_lin": 0.1564,
+      "hue_deg": 7.7,
+      "saturation": 0.992,
+      "hue_name": "red",
+      "tier": "strong",
+      "centre_xy_frac": [
+       0.455,
+       0.57
+      ],
+      "added_rgb_lin": [
+       0.5036,
+       0.0685,
+       0.0043
+      ],
+      "bg_luminance_lin": 0.0244,
+      "axis_z": null,
+      "radius_deg": 0.562
+     }
+    ],
+    "axis_unit": [
+     0.6459422414661738,
+     -0.7633862853691146
+    ],
+    "n_strong": 1,
+    "n_moderate": 0,
+    "n_faint": 0,
+    "n_visible": 1
+   },
+   "veiling_halo": {
+    "radial_bins": [
+     {
+      "r_in": 0.03,
+      "r_out": 0.06,
+      "n": 31388,
+      "p1": 0.12011,
+      "p5": 0.16193,
+      "p50": 0.46212,
+      "p5_srgb8": 112
+     },
+     {
+      "r_in": 0.06,
+      "r_out": 0.1,
+      "n": 74416,
+      "p1": 0.01081,
+      "p5": 0.02077,
+      "p50": 0.31279,
+      "p5_srgb8": 40
+     },
+     {
+      "r_in": 0.1,
+      "r_out": 0.15,
+      "n": 145344,
+      "p1": 0.00356,
+      "p5": 0.00534,
+      "p50": 0.24495,
+      "p5_srgb8": 16
+     },
+     {
+      "r_in": 0.15,
+      "r_out": 0.22,
+      "n": 301112,
+      "p1": 0.00113,
+      "p5": 0.00148,
+      "p50": 0.19255,
+      "p5_srgb8": 5
+     },
+     {
+      "r_in": 0.22,
+      "r_out": 0.32,
+      "n": 537233,
+      "p1": 0.00045,
+      "p5": 0.00076,
+      "p50": 0.00201,
+      "p5_srgb8": 2
+     },
+     {
+      "r_in": 0.32,
+      "r_out": 0.45,
+      "n": 532213,
+      "p1": 0.00045,
+      "p5": 0.00076,
+      "p50": 0.00106,
+      "p5_srgb8": 2
+     },
+     {
+      "r_in": 0.45,
+      "r_out": 0.65,
+      "n": 76625,
+      "p1": 0.00061,
+      "p5": 0.00076,
+      "p50": 0.00091,
+      "p5_srgb8": 2
+     }
+    ],
+    "global_p1_lin": 0.00045,
+    "global_p01_lin": 0.00015,
+    "frac_pixels_black_le_2_of_255": 0.0219,
+    "near_p5_lin": 0.02077,
+    "far_p5_lin": 0.00076,
+    "near_minus_far_p5_lin": 0.02001,
+    "near_over_far_p5": 27.33,
+    "halo_inner": {
+     "rgb_lin": [
+      0.8308,
+      0.8148,
+      0.8228
+     ],
+     "hue_deg": 330.1,
+     "saturation": 0.019,
+     "hue_name": "neutral",
+     "luminance_lin": 0.8188,
+     "r_lo_px": 2.6,
+     "r_hi_px": 9.0
+    },
+    "halo_mid_4_10pct_diag": {
+     "rgb_lin": [
+      0.7529,
+      0.2346,
+      0.0012
+     ],
+     "hue_deg": 18.6,
+     "saturation": 0.998,
+     "hue_name": "orange",
+     "luminance_lin": 0.3279
+    }
+   },
+   "spike_length_deg": null
+  },
+  {
+   "file": "Sunstar_tree_54172756887_.jpg",
+   "analysis_size": [
+    1600,
+    2400
+   ],
+   "file_size": [
+    1920,
+    2880
+   ],
+   "crop_factor": 1.0,
+   "diag_fov_deg": 46.8,
+   "source": {
+    "x_px": 949.5,
+    "y_px": 1702.2,
+    "x_frac": 0.5934,
+    "y_frac": 0.7092,
+    "core_radius_px": 36.6,
+    "core_radius_frac_diag": 0.0127,
+    "core_area_px": 4206,
+    "method": "auto-blob",
+    "in_frame": true,
+    "dist_to_centre_frac_diag": 0.1816,
+    "field_angle_deg": 8.5
+   },
+   "exposure": {
+    "f_number": 16.0,
+    "focal_length_mm": 50.0,
+    "exposure_time": "1/60 s",
+    "iso": 64.0,
+    "camera": "NIKON Z 8",
+    "lens": "NIKKOR Z 50mm f/1.4"
+   },
+   "framing": "native",
+   "ghosts_usable": true,
+   "note": "9-blade Nikkor Z 50/1.4 at f/16: 18 spikes; ghosts lost in foliage",
+   "starburst": {
+    "n_rings": 9,
+    "rings_used_px": [
+     109.8,
+     138.1,
+     173.7,
+     218.5,
+     274.8,
+     345.7,
+     434.8,
+     546.9,
+     687.9
+    ],
+    "harmonic": 18.0,
+    "tallest_peak_harmonic": 18.0,
+    "harmonic_peak_over_median": 7.23,
+    "half_harmonic_power": 0.94,
+    "harmonic_top": [
+     [
+      18.0,
+      7.23
+     ],
+     [
+      36.0,
+      4.94
+     ],
+     [
+      6.0,
+      3.04
+     ],
+     [
+      22.5,
+      1.81
+     ]
+    ],
+    "spike_angles_deg": [
+     3.2,
+     22.2,
+     41.8,
+     63.0,
+     81.8,
+     101.2,
+     119.5,
+     160.2,
+     182.0,
+     202.0,
+     221.8,
+     242.0,
+     262.0,
+     278.2,
+     301.8,
+     322.5,
+     342.2
+    ],
+    "spacing": {
+     "median_deg": 20.0,
+     "std_deg": 5.121153295173301,
+     "n_found": 17
+    },
+    "spike_count_est": 18,
+    "spike_clear": true,
+    "spike_length_over_diag": {
+     "median": 0.0913,
+     "max": 0.1924,
+     "min": 0.0298,
+     "n": 17,
+     "n_reaching_frame_edge": 0
+    },
+    "spike_excess_slope_logV_vs_logr": -1.22
+   },
+   "ghosts": {
+    "source_to_centre_frac_diag": 0.1816,
+    "axis_valid": false,
+    "ghosts": [],
+    "ghost_source": "skipped",
+    "note": "curated: no unambiguous lens ghost visible (scene texture / crop makes axis analysis unreliable)"
+   },
+   "veiling_halo": {
+    "radial_bins": [
+     {
+      "r_in": 0.03,
+      "r_out": 0.06,
+      "n": 70584,
+      "p1": 0.00734,
+      "p5": 0.01063,
+      "p50": 0.0477,
+      "p5_srgb8": 26
+     },
+     {
+      "r_in": 0.06,
+      "r_out": 0.1,
+      "n": 167275,
+      "p1": 0.00364,
+      "p5": 0.00559,
+      "p50": 0.03376,
+      "p5_srgb8": 17
+     },
+     {
+      "r_in": 0.1,
+      "r_out": 0.15,
+      "n": 326754,
+      "p1": 0.0018,
+      "p5": 0.00342,
+      "p50": 0.10458,
+      "p5_srgb8": 11
+     },
+     {
+      "r_in": 0.15,
+      "r_out": 0.22,
+      "n": 676959,
+      "p1": 0.00119,
+      "p5": 0.00255,
+      "p50": 0.12117,
+      "p5_srgb8": 8
+     },
+     {
+      "r_in": 0.22,
+      "r_out": 0.32,
+      "n": 977825,
+      "p1": 0.00065,
+      "p5": 0.00163,
+      "p50": 0.38089,
+      "p5_srgb8": 5
+     },
+     {
+      "r_in": 0.32,
+      "r_out": 0.45,
+      "n": 791592,
+      "p1": 0.00093,
+      "p5": 0.00324,
+      "p50": 0.29691,
+      "p5_srgb8": 11
+     },
+     {
+      "r_in": 0.45,
+      "r_out": 0.65,
+      "n": 798655,
+      "p1": 0.00414,
+      "p5": 0.03747,
+      "p50": 0.1899,
+      "p5_srgb8": 54
+     },
+     {
+      "r_in": 0.65,
+      "r_out": 1.2,
+      "n": 6833,
+      "p1": 0.12195,
+      "p5": 0.12438,
+      "p50": 0.12932,
+      "p5_srgb8": 99
+     }
+    ],
+    "global_p1_lin": 0.00111,
+    "global_p01_lin": 0.00028,
+    "frac_pixels_black_le_2_of_255": 0.0036,
+    "near_p5_lin": 0.00559,
+    "far_p5_lin": 0.03747,
+    "near_minus_far_p5_lin": -0.03188,
+    "near_over_far_p5": 0.15,
+    "halo_inner": {
+     "rgb_lin": [
+      0.227,
+      0.2232,
+      0.1529
+     ],
+     "hue_deg": 57.0,
+     "saturation": 0.326,
+     "hue_name": "yellow",
+     "luminance_lin": 0.2189,
+     "r_lo_px": 47.6,
+     "r_hi_px": 112.8
+    },
+    "halo_mid_4_10pct_diag": {
+     "rgb_lin": [
+      0.0284,
+      0.0369,
+      0.006
+     ],
+     "hue_deg": 76.5,
+     "saturation": 0.836,
+     "hue_name": "green",
+     "luminance_lin": 0.0329
+    },
+    "halo_radius_frac_diag": {
+     "r50": 0.023247331736042678,
+     "r10": 0.03036347954310785,
+     "r01": 0.03036347954310785
+    },
+    "halo_profile": [
+     [
+      0.0203,
+      0.5023
+     ],
+     [
+      0.0232,
+      0.3389
+     ],
+     [
+      0.0266,
+      0.2378
+     ],
+     [
+      0.0304,
+      0.1588
+     ],
+     [
+      0.0347,
+      0.1026
+     ],
+     [
+      0.0397,
+      0.0609
+     ],
+     [
+      0.0453,
+      0.0404
+     ],
+     [
+      0.0518,
+      0.0303
+     ],
+     [
+      0.0592,
+      0.0214
+     ],
+     [
+      0.0677,
+      0.0275
+     ],
+     [
+      0.0773,
+      0.0433
+     ],
+     [
+      0.0884,
+      0.0362
+     ],
+     [
+      0.101,
+      0.1725
+     ],
+     [
+      0.1154,
+      0.1258
+     ],
+     [
+      0.1319,
+      0.0693
+     ],
+     [
+      0.1507,
+      0.1888
+     ],
+     [
+      0.1723,
+      0.0731
+     ],
+     [
+      0.1969,
+      0.0891
+     ],
+     [
+      0.225,
+      0.3134
+     ],
+     [
+      0.2571,
+      0.3923
+     ],
+     [
+      0.2939,
+      0.3809
+     ],
+     [
+      0.3359,
+      0.3496
+     ],
+     [
+      0.3838,
+      0.3055
+     ],
+     [
+      0.4387,
+      0.2647
+     ],
+     [
+      0.5013,
+      0.2144
+     ],
+     [
+      0.5729,
+      0.1695
+     ],
+     [
+      0.6548,
+      0.1422
+     ]
+    ]
+   },
+   "spike_length_deg": 4.27
+  },
+  {
+   "file": "Beilstein_-_Maad_-_Blick_ber_das_winterliche_Schmidbachtal_gegen_die_Sonne.jpg",
+   "analysis_size": [
+    1600,
+    962
+   ],
+   "file_size": [
+    1920,
+    1155
+   ],
+   "crop_factor": 1.0,
+   "diag_fov_deg": 63.4,
+   "source": {
+    "x_px": 792.4,
+    "y_px": 326.1,
+    "x_frac": 0.4952,
+    "y_frac": 0.339,
+    "core_radius_px": 28.4,
+    "core_radius_frac_diag": 0.0152,
+    "core_area_px": 2525,
+    "method": "auto-blob",
+    "in_frame": true,
+    "dist_to_centre_frac_diag": 0.0831,
+    "field_angle_deg": 5.27
+   },
+   "exposure": {
+    "f_number": 11.0,
+    "focal_length_mm": 35.0,
+    "exposure_time": "1/800 s",
+    "iso": 100.0,
+    "camera": "SONY ILCE-7RM2",
+    "lens": "ZEISS Loxia 2/35"
+   },
+   "framing": "cropped",
+   "ghosts_usable": true,
+   "note": "10-blade Zeiss Loxia 2/35 at f/11: 10 spikes; delivered 5:3 crop of a 3:2 frame",
+   "starburst": {
+    "n_rings": 9,
+    "rings_used_px": [
+     85.1,
+     104.9,
+     129.3,
+     159.4,
+     196.6,
+     242.3,
+     298.8,
+     368.4,
+     454.3
+    ],
+    "harmonic": 10.0,
+    "tallest_peak_harmonic": 30.0,
+    "harmonic_peak_over_median": 18.48,
+    "half_harmonic_power": null,
+    "harmonic_top": [
+     [
+      30.0,
+      18.48
+     ],
+     [
+      20.0,
+      16.88
+     ],
+     [
+      10.0,
+      8.82
+     ],
+     [
+      40.0,
+      7.25
+     ]
+    ],
+    "spike_angles_deg": [
+     21.8,
+     57.5,
+     94.2,
+     130.5,
+     166.3,
+     202.3,
+     238.8,
+     274.2,
+     309.5,
+     346.5
+    ],
+    "spacing": {
+     "median_deg": 35.875000000000014,
+     "std_deg": 0.5809475019311089,
+     "n_found": 10
+    },
+    "spike_count_est": 10,
+    "spike_clear": true,
+    "spike_length_over_diag": {
+     "median": 0.0719,
+     "max": 0.1396,
+     "min": 0.0566,
+     "n": 10,
+     "n_reaching_frame_edge": 0
+    },
+    "spike_excess_slope_logV_vs_logr": -0.2
+   },
+   "ghosts": {
+    "source_to_centre_frac_diag": 0.0831,
+    "axis_valid": false,
+    "ghosts": [],
+    "ghost_source": "skipped",
+    "note": "curated: no unambiguous lens ghost visible (scene texture / crop makes axis analysis unreliable)"
+   },
+   "veiling_halo": {
+    "radial_bins": [
+     {
+      "r_in": 0.03,
+      "r_out": 0.06,
+      "n": 29566,
+      "p1": 0.62297,
+      "p5": 0.64329,
+      "p50": 0.72413,
+      "p5_srgb8": 210
+     },
+     {
+      "r_in": 0.06,
+      "r_out": 0.1,
+      "n": 70091,
+      "p1": 0.48792,
+      "p5": 0.49862,
+      "p50": 0.6009,
+      "p5_srgb8": 187
+     },
+     {
+      "r_in": 0.1,
+      "r_out": 0.15,
+      "n": 136862,
+      "p1": 0.38941,
+      "p5": 0.40854,
+      "p50": 0.53587,
+      "p5_srgb8": 171
+     },
+     {
+      "r_in": 0.15,
+      "r_out": 0.22,
+      "n": 255046,
+      "p1": 0.04917,
+      "p5": 0.26998,
+      "p50": 0.46432,
+      "p5_srgb8": 142
+     },
+     {
+      "r_in": 0.22,
+      "r_out": 0.32,
+      "n": 429030,
+      "p1": 0.00102,
+      "p5": 0.00462,
+      "p50": 0.30114,
+      "p5_srgb8": 15
+     },
+     {
+      "r_in": 0.32,
+      "r_out": 0.45,
+      "n": 530828,
+      "p1": 0.00063,
+      "p5": 0.00293,
+      "p50": 0.17027,
+      "p5_srgb8": 10
+     },
+     {
+      "r_in": 0.45,
+      "r_out": 0.65,
+      "n": 77927,
+      "p1": 0.00026,
+      "p5": 0.00137,
+      "p50": 0.01771,
+      "p5_srgb8": 4
+     }
+    ],
+    "global_p1_lin": 0.00104,
+    "global_p01_lin": 0.0,
+    "frac_pixels_black_le_2_of_255": 0.0066,
+    "near_p5_lin": 0.49862,
+    "far_p5_lin": 0.00215,
+    "near_minus_far_p5_lin": 0.49647,
+    "near_over_far_p5": 231.92,
+    "halo_inner": {
+     "rgb_lin": [
+      0.8388,
+      0.7835,
+      0.7529
+     ],
+     "hue_deg": 21.4,
+     "saturation": 0.102,
+     "hue_name": "neutral",
+     "luminance_lin": 0.7931,
+     "r_lo_px": 36.9,
+     "r_hi_px": 88.1
+    },
+    "halo_mid_4_10pct_diag": {
+     "rgb_lin": [
+      0.5711,
+      0.6376,
+      0.6795
+     ],
+     "hue_deg": 203.2,
+     "saturation": 0.16,
+     "hue_name": "blue",
+     "luminance_lin": 0.6265
+    },
+    "halo_radius_frac_diag": {
+     "r50": 0.20974433212499088,
+     "r10": 0.44901782834659154,
+     "r01": 0.5097522409096963
+    },
+    "halo_profile": [
+     [
+      0.0243,
+      0.8803
+     ],
+     [
+      0.0276,
+      0.8517
+     ],
+     [
+      0.0313,
+      0.8245
+     ],
+     [
+      0.0355,
+      0.793
+     ],
+     [
+      0.0403,
+      0.7589
+     ],
+     [
+      0.0458,
+      0.7289
+     ],
+     [
+      0.052,
+      0.6975
+     ],
+     [
+      0.059,
+      0.6659
+     ],
+     [
+      0.067,
+      0.6339
+     ],
+     [
+      0.076,
+      0.6034
+     ],
+     [
+      0.0863,
+      0.5788
+     ],
+     [
+      0.098,
+      0.5609
+     ],
+     [
+      0.1112,
+      0.5483
+     ],
+     [
+      0.1263,
+      0.5358
+     ],
+     [
+      0.1434,
+      0.5171
+     ],
+     [
+      0.1627,
+      0.4968
+     ],
+     [
+      0.1848,
+      0.4705
+     ],
+     [
+      0.2097,
+      0.4106
+     ],
+     [
+      0.2381,
+      0.3591
+     ],
+     [
+      0.2703,
+      0.2976
+     ],
+     [
+      0.3069,
+      0.2425
+     ],
+     [
+      0.3484,
+      0.1578
+     ],
+     [
+      0.3955,
+      0.2029
+     ],
+     [
+      0.449,
+      0.0372
+     ],
+     [
+      0.5098,
+      0.0145
+     ],
+     [
+      0.5787,
+      0.005
+     ]
+    ]
+   },
+   "spike_length_deg": 4.56
+  },
+  {
+   "file": "Zealand_2018-03-18_41434413522_.jpg",
+   "analysis_size": [
+    1600,
+    983
+   ],
+   "file_size": [
+    1920,
+    1180
+   ],
+   "crop_factor": 1.6,
+   "diag_fov_deg": 36.5,
+   "source": {
+    "x_px": 1186.9,
+    "y_px": 298.8,
+    "x_frac": 0.7418,
+    "y_frac": 0.3039,
+    "core_radius_px": 48.2,
+    "core_radius_frac_diag": 0.0257,
+    "core_area_px": 7301,
+    "method": "auto-blob",
+    "in_frame": true,
+    "dist_to_centre_frac_diag": 0.2302,
+    "field_angle_deg": 8.4
+   },
+   "exposure": {
+    "f_number": 16.0,
+    "focal_length_mm": 41.0,
+    "exposure_time": "1/400 s",
+    "iso": 100.0,
+    "camera": "Canon EOS 80D",
+    "lens": "TAMRON 16-300mm F/3.5-6.3 Di II VC PZD B016"
+   },
+   "framing": "minor_crop",
+   "ghosts_usable": true,
+   "note": "7-blade Tamron 16-300 at 41 mm f/16: 14 spikes (visible, FFT below SNR gate); chain of small pastel ghosts between sun and centre + one rainbow ghost beyond the sun (t~1.45)",
+   "starburst": {
+    "n_rings": 8,
+    "rings_used_px": [
+     144.6,
+     168.2,
+     195.6,
+     227.6,
+     264.7,
+     307.8,
+     358.0,
+     416.4
+    ],
+    "harmonic": 14.0,
+    "tallest_peak_harmonic": 14.0,
+    "harmonic_peak_over_median": 3.54,
+    "half_harmonic_power": 1.45,
+    "harmonic_top": [
+     [
+      14.0,
+      3.54
+     ],
+     [
+      6.0,
+      2.11
+     ],
+     [
+      17.5,
+      1.82
+     ],
+     [
+      37.5,
+      1.57
+     ]
+    ],
+    "spike_angles_deg": [],
+    "spacing": null,
+    "spike_count_est": null,
+    "spike_clear": false,
+    "spike_length_over_diag": null,
+    "spike_excess_slope_logV_vs_logr": null
+   },
+   "ghosts": {
+    "source_to_centre_frac_diag": 0.2303,
+    "ghost_source": "manual (human-curated positions snapped to local max contrast, automatic photometry)",
+    "n_proposals": 4,
+    "axis_valid": true,
+    "ghosts": [
+     {
+      "id": 0,
+      "t_along_axis": 1.462,
+      "perp_offset_frac_diag": -0.0047,
+      "radius_frac_diag": 0.012,
+      "local_contrast_ratio": 2.908,
+      "lift_stops": 1.54,
+      "added_luminance_lin": 0.5553,
+      "hue_deg": 55.9,
+      "saturation": 0.94,
+      "hue_name": "yellow",
+      "tier": "strong",
+      "centre_xy_frac": [
+       0.851,
+       0.205
+      ],
+      "added_rgb_lin": [
+       0.6267,
+       0.5863,
+       0.0377
+      ],
+      "bg_luminance_lin": 0.2911,
+      "axis_z": null,
+      "radius_deg": 0.438
+     },
+     {
+      "id": 1,
+      "t_along_axis": 0.631,
+      "perp_offset_frac_diag": 0.0158,
+      "radius_frac_diag": 0.008,
+      "local_contrast_ratio": 2.166,
+      "lift_stops": 1.115,
+      "added_luminance_lin": 0.4266,
+      "hue_deg": 77.5,
+      "saturation": 0.498,
+      "hue_name": "green",
+      "tier": "strong",
+      "centre_xy_frac": [
+       0.661,
+       0.403
+      ],
+      "added_rgb_lin": [
+       0.3908,
+       0.4571,
+       0.2296
+      ],
+      "bg_luminance_lin": 0.3658,
+      "axis_z": null,
+      "radius_deg": 0.292
+     },
+     {
+      "id": 2,
+      "t_along_axis": 0.439,
+      "perp_offset_frac_diag": 0.0224,
+      "radius_frac_diag": 0.009,
+      "local_contrast_ratio": 2.439,
+      "lift_stops": 1.286,
+      "added_luminance_lin": 0.4246,
+      "hue_deg": 92.0,
+      "saturation": 0.891,
+      "hue_name": "green",
+      "tier": "strong",
+      "centre_xy_frac": [
+       0.618,
+       0.452
+      ],
+      "added_rgb_lin": [
+       0.2668,
+       0.5087,
+       0.0555
+      ],
+      "bg_luminance_lin": 0.295,
+      "axis_z": null,
+      "radius_deg": 0.329
+     },
+     {
+      "id": 3,
+      "t_along_axis": 0.223,
+      "perp_offset_frac_diag": 0.0309,
+      "radius_frac_diag": 0.01,
+      "local_contrast_ratio": 1.852,
+      "lift_stops": 0.889,
+      "added_luminance_lin": 0.2238,
+      "hue_deg": 113.2,
+      "saturation": 0.936,
+      "hue_name": "green",
+      "tier": "strong",
+      "centre_xy_frac": [
+       0.57,
+       0.509
+      ],
+      "added_rgb_lin": [
+       0.0502,
+       0.296,
+       0.0189
+      ],
+      "bg_luminance_lin": 0.2626,
+      "axis_z": null,
+      "radius_deg": 0.365
+     }
+    ],
+    "axis_unit": [
+     0.8946296474549946,
+     -0.4468084532487629
+    ],
+    "n_strong": 4,
+    "n_moderate": 0,
+    "n_faint": 0,
+    "n_visible": 4
+   },
+   "veiling_halo": {
+    "radial_bins": [
+     {
+      "r_in": 0.03,
+      "r_out": 0.06,
+      "n": 29901,
+      "p1": 0.40573,
+      "p5": 0.4473,
+      "p50": 0.58825,
+      "p5_srgb8": 178
+     },
+     {
+      "r_in": 0.06,
+      "r_out": 0.1,
+      "n": 70903,
+      "p1": 0.26641,
+      "p5": 0.28635,
+      "p50": 0.37044,
+      "p5_srgb8": 146
+     },
+     {
+      "r_in": 0.1,
+      "r_out": 0.15,
+      "n": 138471,
+      "p1": 0.16815,
+      "p5": 0.18613,
+      "p50": 0.27009,
+      "p5_srgb8": 119
+     },
+     {
+      "r_in": 0.15,
+      "r_out": 0.22,
+      "n": 242309,
+      "p1": 0.1147,
+      "p5": 0.12778,
+      "p50": 0.21642,
+      "p5_srgb8": 100
+     },
+     {
+      "r_in": 0.22,
+      "r_out": 0.32,
+      "n": 314326,
+      "p1": 0.00868,
+      "p5": 0.02002,
+      "p50": 0.21842,
+      "p5_srgb8": 39
+     },
+     {
+      "r_in": 0.32,
+      "r_out": 0.45,
+      "n": 353479,
+      "p1": 0.00349,
+      "p5": 0.00647,
+      "p50": 0.08105,
+      "p5_srgb8": 19
+     },
+     {
+      "r_in": 0.45,
+      "r_out": 0.65,
+      "n": 383832,
+      "p1": 0.00472,
+      "p5": 0.00967,
+      "p50": 0.05851,
+      "p5_srgb8": 25
+     },
+     {
+      "r_in": 0.65,
+      "r_out": 1.2,
+      "n": 29600,
+      "p1": 0.00435,
+      "p5": 0.007,
+      "p50": 0.02291,
+      "p5_srgb8": 20
+     }
+    ],
+    "global_p1_lin": 0.00503,
+    "global_p01_lin": 0.00249,
+    "frac_pixels_black_le_2_of_255": 0.0,
+    "near_p5_lin": 0.28635,
+    "far_p5_lin": 0.007,
+    "near_minus_far_p5_lin": 0.27935,
+    "near_over_far_p5": 40.91,
+    "halo_inner": {
+     "rgb_lin": [
+      0.3968,
+      0.4851,
+      0.6724
+     ],
+     "hue_deg": 220.8,
+     "saturation": 0.41,
+     "hue_name": "blue",
+     "luminance_lin": 0.4799,
+     "r_lo_px": 62.7,
+     "r_hi_px": 147.6
+    },
+    "halo_mid_4_10pct_diag": {
+     "rgb_lin": [
+      0.2961,
+      0.402,
+      0.6376
+     ],
+     "hue_deg": 221.4,
+     "saturation": 0.536,
+     "hue_name": "blue",
+     "luminance_lin": 0.3965
+    },
+    "halo_radius_frac_diag": {
+     "r50": 0.08618335672329024,
+     "r10": 0.34823559594411063,
+     "r01": 0.5351469897698142
+    },
+    "halo_profile": [
+     [
+      0.0406,
+      0.6848
+     ],
+     [
+      0.0452,
+      0.622
+     ],
+     [
+      0.0504,
+      0.5635
+     ],
+     [
+      0.0561,
+      0.5105
+     ],
+     [
+      0.0624,
+      0.4609
+     ],
+     [
+      0.0695,
+      0.4151
+     ],
+     [
+      0.0774,
+      0.3825
+     ],
+     [
+      0.0862,
+      0.3531
+     ],
+     [
+      0.096,
+      0.3288
+     ],
+     [
+      0.1068,
+      0.303
+     ],
+     [
+      0.119,
+      0.2735
+     ],
+     [
+      0.1324,
+      0.2513
+     ],
+     [
+      0.1475,
+      0.2233
+     ],
+     [
+      0.1642,
+      0.2261
+     ],
+     [
+      0.1828,
+      0.2164
+     ],
+     [
+      0.2035,
+      0.2122
+     ],
+     [
+      0.2266,
+      0.2191
+     ],
+     [
+      0.2523,
+      0.2471
+     ],
+     [
+      0.2809,
+      0.2424
+     ],
+     [
+      0.3128,
+      0.1223
+     ],
+     [
+      0.3482,
+      0.0747
+     ],
+     [
+      0.3877,
+      0.0801
+     ],
+     [
+      0.4317,
+      0.084
+     ],
+     [
+      0.4806,
+      0.072
+     ],
+     [
+      0.5351,
+      0.0571
+     ],
+     [
+      0.5958,
+      0.0501
+     ],
+     [
+      0.6634,
+      0.0351
+     ]
+    ]
+   },
+   "spike_length_deg": null
+  },
+  {
+   "file": "L_dinghausen_Burg_Vischering_--_2019_--_3661.jpg",
+   "analysis_size": [
+    1600,
+    2400
+   ],
+   "file_size": [
+    1920,
+    2880
+   ],
+   "crop_factor": 1.0,
+   "diag_fov_deg": 54.5,
+   "source": {
+    "x_px": 1020.8,
+    "y_px": 1099.2,
+    "x_frac": 0.638,
+    "y_frac": 0.458,
+    "core_radius_px": 1.5,
+    "core_radius_frac_diag": 0.0005,
+    "core_area_px": 7,
+    "method": "manual-centre",
+    "in_frame": true,
+    "dist_to_centre_frac_diag": 0.0841,
+    "field_angle_deg": 4.59
+   },
+   "exposure": {
+    "f_number": 20.0,
+    "focal_length_mm": 42.0,
+    "exposure_time": "0.8 s",
+    "iso": 50.0,
+    "camera": "Canon EOS 5D Mark IV",
+    "lens": "EF24-105mm f/4L IS II USM"
+   },
+   "framing": "minor_crop",
+   "ghosts_usable": true,
+   "note": "sun in a stone embrasure slit; star clearly visible; pastel discs below star are not on the axis",
+   "starburst": {
+    "n_rings": 10,
+    "rings_used_px": [
+     57.7,
+     77.9,
+     105.3,
+     142.3,
+     192.2,
+     259.7,
+     350.9,
+     474.1,
+     640.5,
+     865.3
+    ],
+    "harmonic": 10.0,
+    "tallest_peak_harmonic": 10.0,
+    "harmonic_peak_over_median": 2.23,
+    "half_harmonic_power": null,
+    "harmonic_top": [
+     [
+      10.0,
+      2.23
+     ],
+     [
+      32.5,
+      1.93
+     ],
+     [
+      37.0,
+      1.76
+     ],
+     [
+      8.0,
+      1.63
+     ]
+    ],
+    "spike_angles_deg": [],
+    "spacing": null,
+    "spike_count_est": null,
+    "spike_clear": false,
+    "spike_length_over_diag": null,
+    "spike_excess_slope_logV_vs_logr": null
+   },
+   "ghosts": {
+    "source_to_centre_frac_diag": 0.0841,
+    "axis_valid": false,
+    "ghosts": [],
+    "ghost_source": "skipped",
+    "note": "curated: no unambiguous lens ghost visible (scene texture / crop makes axis analysis unreliable)"
+   },
+   "veiling_halo": {
+    "radial_bins": [
+     {
+      "r_in": 0.03,
+      "r_out": 0.06,
+      "n": 70575,
+      "p1": 0.23404,
+      "p5": 0.26622,
+      "p50": 0.77904,
+      "p5_srgb8": 141
+     },
+     {
+      "r_in": 0.06,
+      "r_out": 0.1,
+      "n": 167279,
+      "p1": 0.11755,
+      "p5": 0.14668,
+      "p50": 0.27016,
+      "p5_srgb8": 107
+     },
+     {
+      "r_in": 0.1,
+      "r_out": 0.15,
+      "n": 326710,
+      "p1": 0.04651,
+      "p5": 0.07297,
+      "p50": 0.14727,
+      "p5_srgb8": 76
+     },
+     {
+      "r_in": 0.15,
+      "r_out": 0.22,
+      "n": 657413,
+      "p1": 0.0102,
+      "p5": 0.02533,
+      "p50": 0.08669,
+      "p5_srgb8": 44
+     },
+     {
+      "r_in": 0.22,
+      "r_out": 0.32,
+      "n": 1086260,
+      "p1": 0.0058,
+      "p5": 0.01259,
+      "p50": 0.07337,
+      "p5_srgb8": 29
+     },
+     {
+      "r_in": 0.32,
+      "r_out": 0.45,
+      "n": 1281455,
+      "p1": 0.00268,
+      "p5": 0.00435,
+      "p50": 0.08904,
+      "p5_srgb8": 14
+     },
+     {
+      "r_in": 0.45,
+      "r_out": 0.65,
+      "n": 226788,
+      "p1": 0.00586,
+      "p5": 0.01434,
+      "p50": 0.11617,
+      "p5_srgb8": 32
+     }
+    ],
+    "global_p1_lin": 0.00348,
+    "global_p01_lin": 0.00208,
+    "frac_pixels_black_le_2_of_255": 0.0,
+    "near_p5_lin": 0.14668,
+    "far_p5_lin": 0.00934,
+    "near_minus_far_p5_lin": 0.13734,
+    "near_over_far_p5": 15.7,
+    "halo_inner": {
+     "rgb_lin": [
+      0.8714,
+      0.8714,
+      0.8714
+     ],
+     "hue_deg": 0.0,
+     "saturation": 0.0,
+     "hue_name": "neutral",
+     "luminance_lin": 0.8714,
+     "r_lo_px": 1.9,
+     "r_hi_px": 7.5
+    },
+    "halo_mid_4_10pct_diag": {
+     "rgb_lin": [
+      0.402,
+      0.3005,
+      0.2122
+     ],
+     "hue_deg": 27.9,
+     "saturation": 0.472,
+     "hue_name": "orange",
+     "luminance_lin": 0.3157
+    }
+   },
+   "spike_length_deg": null
+  },
+  {
+   "file": "ISS-64_Sunrise_through_Earth_s_horizon.jpg",
+   "analysis_size": [
+    1600,
+    898
+   ],
+   "file_size": [
+    1920,
+    1078
+   ],
+   "crop_factor": 1.0,
+   "diag_fov_deg": 42.2,
+   "source": {
+    "x_px": 614.7,
+    "y_px": 244.9,
+    "x_frac": 0.3842,
+    "y_frac": 0.2727,
+    "core_radius_px": 52.9,
+    "core_radius_frac_diag": 0.0288,
+    "core_area_px": 8776,
+    "method": "auto-blob",
+    "in_frame": true,
+    "dist_to_centre_frac_diag": 0.1502,
+    "field_angle_deg": 6.35
+   },
+   "exposure": {
+    "f_number": 11.0,
+    "focal_length_mm": 56.0,
+    "exposure_time": "1/500 s",
+    "iso": 400.0,
+    "camera": "NIKON D4",
+    "lens": "28.0-300.0 mm f/3.5-5.6"
+   },
+   "framing": "cropped",
+   "ghosts_usable": false,
+   "note": "shot through ISS window (extra glass surfaces), cropped 16:9; kept as dark-background veil/halo reference only",
+   "starburst": {
+    "n_rings": 7,
+    "rings_used_px": [
+     158.6,
+     182.1,
+     209.1,
+     240.1,
+     275.7,
+     316.6,
+     363.5
+    ],
+    "harmonic": 13.5,
+    "tallest_peak_harmonic": 13.5,
+    "harmonic_peak_over_median": 3.84,
+    "half_harmonic_power": null,
+    "harmonic_top": [
+     [
+      13.5,
+      3.84
+     ],
+     [
+      15.5,
+      3.8
+     ],
+     [
+      6.0,
+      3.41
+     ],
+     [
+      35.0,
+      3.13
+     ]
+    ],
+    "spike_angles_deg": [],
+    "spacing": null,
+    "spike_count_est": null,
+    "spike_clear": false,
+    "spike_length_over_diag": null,
+    "spike_excess_slope_logV_vs_logr": null
+   },
+   "ghosts": {
+    "source_to_centre_frac_diag": 0.1502,
+    "ghost_source": "auto (axis-significance matched-disc proposals)",
+    "n_proposals": 10,
+    "axis_valid": true,
+    "ghosts": [
+     {
+      "id": 4,
+      "t_along_axis": 0.108,
+      "perp_offset_frac_diag": 0.0,
+      "radius_frac_diag": 0.0111,
+      "local_contrast_ratio": 1.476,
+      "lift_stops": 0.562,
+      "added_luminance_lin": 0.0515,
+      "hue_deg": 338.0,
+      "saturation": 0.426,
+      "hue_name": "red",
+      "tier": "strong",
+      "centre_xy_frac": [
+       0.4875,
+       0.4755
+      ],
+      "added_rgb_lin": [
+       0.0762,
+       0.0437,
+       0.0557
+      ],
+      "bg_luminance_lin": 0.1082,
+      "axis_z": 8.4,
+      "radius_deg": 0.469
+     },
+     {
+      "id": 6,
+      "t_along_axis": -0.28,
+      "perp_offset_frac_diag": -0.0,
+      "radius_frac_diag": 0.005,
+      "local_contrast_ratio": 1.267,
+      "lift_stops": 0.341,
+      "added_luminance_lin": 0.0156,
+      "hue_deg": 37.9,
+      "saturation": 0.642,
+      "hue_name": "orange",
+      "tier": "moderate",
+      "centre_xy_frac": [
+       0.5324,
+       0.5636
+      ],
+      "added_rgb_lin": [
+       0.0199,
+       0.0152,
+       0.0071
+      ],
+      "bg_luminance_lin": 0.0584,
+      "axis_z": 7.7,
+      "radius_deg": 0.211
+     },
+     {
+      "id": 2,
+      "t_along_axis": -0.388,
+      "perp_offset_frac_diag": 0.0,
+      "radius_frac_diag": 0.005,
+      "local_contrast_ratio": 1.913,
+      "lift_stops": 0.936,
+      "added_luminance_lin": 0.0503,
+      "hue_deg": 21.7,
+      "saturation": 0.891,
+      "hue_name": "orange",
+      "tier": "strong",
+      "centre_xy_frac": [
+       0.5449,
+       0.5882
+      ],
+      "added_rgb_lin": [
+       0.0952,
+       0.041,
+       0.0103
+      ],
+      "bg_luminance_lin": 0.0551,
+      "axis_z": 18.7,
+      "radius_deg": 0.211
+     },
+     {
+      "id": 5,
+      "t_along_axis": -0.488,
+      "perp_offset_frac_diag": 0.0,
+      "radius_frac_diag": 0.005,
+      "local_contrast_ratio": 1.064,
+      "lift_stops": 0.09,
+      "added_luminance_lin": 0.0033,
+      "hue_deg": 1.2,
+      "saturation": 0.753,
+      "hue_name": "red",
+      "tier": "faint",
+      "centre_xy_frac": [
+       0.5565,
+       0.6109
+      ],
+      "added_rgb_lin": [
+       0.0079,
+       0.0021,
+       0.002
+      ],
+      "bg_luminance_lin": 0.0517,
+      "axis_z": 8.3,
+      "radius_deg": 0.211
+     },
+     {
+      "id": 8,
+      "t_along_axis": -0.528,
+      "perp_offset_frac_diag": -0.0,
+      "radius_frac_diag": 0.005,
+      "local_contrast_ratio": 1.302,
+      "lift_stops": 0.381,
+      "added_luminance_lin": 0.0133,
+      "hue_deg": 71.3,
+      "saturation": 0.865,
+      "hue_name": "green",
+      "tier": "strong",
+      "centre_xy_frac": [
+       0.5612,
+       0.62
+      ],
+      "added_rgb_lin": [
+       0.0123,
+       0.0147,
+       0.002
+      ],
+      "bg_luminance_lin": 0.0439,
+      "axis_z": 3.2,
+      "radius_deg": 0.211
+     },
+     {
+      "id": 9,
+      "t_along_axis": -0.636,
+      "perp_offset_frac_diag": -0.0,
+      "radius_frac_diag": 0.0065,
+      "local_contrast_ratio": 1.099,
+      "lift_stops": 0.136,
+      "added_luminance_lin": 0.004,
+      "hue_deg": 156.7,
+      "saturation": 1.0,
+      "hue_name": "green",
+      "tier": "faint",
+      "centre_xy_frac": [
+       0.5737,
+       0.6445
+      ],
+      "added_rgb_lin": [
+       -0.0002,
+       0.0053,
+       0.0032
+      ],
+      "bg_luminance_lin": 0.0402,
+      "axis_z": 3.0,
+      "radius_deg": 0.275
+     },
+     {
+      "id": 7,
+      "t_along_axis": -0.788,
+      "perp_offset_frac_diag": -0.0,
+      "radius_frac_diag": 0.019,
+      "local_contrast_ratio": 1.542,
+      "lift_stops": 0.625,
+      "added_luminance_lin": 0.0134,
+      "hue_deg": 148.1,
+      "saturation": 0.765,
+      "hue_name": "green",
+      "tier": "strong",
+      "centre_xy_frac": [
+       0.5913,
+       0.6791
+      ],
+      "added_rgb_lin": [
+       0.0039,
+       0.0166,
+       0.0099
+      ],
+      "bg_luminance_lin": 0.0247,
+      "axis_z": 7.1,
+      "radius_deg": 0.803
+     },
+     {
+      "id": 0,
+      "t_along_axis": -1.06,
+      "perp_offset_frac_diag": -0.0,
+      "radius_frac_diag": 0.0085,
+      "local_contrast_ratio": 3.437,
+      "lift_stops": 1.781,
+      "added_luminance_lin": 0.0806,
+      "hue_deg": 36.8,
+      "saturation": 0.084,
+      "hue_name": "neutral",
+      "tier": "strong",
+      "centre_xy_frac": [
+       0.6228,
+       0.7409
+      ],
+      "added_rgb_lin": [
+       0.083,
+       0.0803,
+       0.0761
+      ],
+      "bg_luminance_lin": 0.0331,
+      "axis_z": 9.3,
+      "radius_deg": 0.359
+     },
+     {
+      "id": 3,
+      "t_along_axis": -1.332,
+      "perp_offset_frac_diag": -0.0,
+      "radius_frac_diag": 0.0422,
+      "local_contrast_ratio": 2.089,
+      "lift_stops": 1.063,
+      "added_luminance_lin": 0.0111,
+      "hue_deg": 21.9,
+      "saturation": 0.462,
+      "hue_name": "orange",
+      "tier": "strong",
+      "centre_xy_frac": [
+       0.6543,
+       0.8027
+      ],
+      "added_rgb_lin": [
+       0.0147,
+       0.0104,
+       0.0079
+      ],
+      "bg_luminance_lin": 0.0102,
+      "axis_z": 10.8,
+      "radius_deg": 1.783
+     },
+     {
+      "id": 1,
+      "t_along_axis": -1.616,
+      "perp_offset_frac_diag": 0.0,
+      "radius_frac_diag": 0.019,
+      "local_contrast_ratio": 4.218,
+      "lift_stops": 2.076,
+      "added_luminance_lin": 0.0416,
+      "hue_deg": 261.7,
+      "saturation": 0.575,
+      "hue_name": "violet",
+      "tier": "strong",
+      "centre_xy_frac": [
+       0.6872,
+       0.8673
+      ],
+      "added_rgb_lin": [
+       0.0515,
+       0.0346,
+       0.0813
+      ],
+      "bg_luminance_lin": 0.0129,
+      "axis_z": 14.3,
+      "radius_deg": 0.803
+     }
+    ],
+    "axis_unit": [
+     -0.6722095339827915,
+     -0.7403609541450971
+    ],
+    "n_strong": 7,
+    "n_moderate": 1,
+    "n_faint": 2,
+    "n_visible": 8
+   },
+   "veiling_halo": {
+    "radial_bins": [
+     {
+      "r_in": 0.03,
+      "r_out": 0.06,
+      "n": 28552,
+      "p1": 0.44172,
+      "p5": 0.4852,
+      "p50": 0.68912,
+      "p5_srgb8": 185
+     },
+     {
+      "r_in": 0.06,
+      "r_out": 0.1,
+      "n": 67686,
+      "p1": 0.16888,
+      "p5": 0.18858,
+      "p50": 0.29106,
+      "p5_srgb8": 120
+     },
+     {
+      "r_in": 0.1,
+      "r_out": 0.15,
+      "n": 127185,
+      "p1": 0.06485,
+      "p5": 0.07354,
+      "p50": 0.12965,
+      "p5_srgb8": 77
+     },
+     {
+      "r_in": 0.15,
+      "r_out": 0.22,
+      "n": 208117,
+      "p1": 0.02059,
+      "p5": 0.023,
+      "p50": 0.04204,
+      "p5_srgb8": 42
+     },
+     {
+      "r_in": 0.22,
+      "r_out": 0.32,
+      "n": 379974,
+      "p1": 0.00565,
+      "p5": 0.00623,
+      "p50": 0.01313,
+      "p5_srgb8": 18
+     },
+     {
+      "r_in": 0.32,
+      "r_out": 0.45,
+      "n": 401483,
+      "p1": 0.00215,
+      "p5": 0.00273,
+      "p50": 0.00504,
+      "p5_srgb8": 9
+     },
+     {
+      "r_in": 0.45,
+      "r_out": 0.65,
+      "n": 214282,
+      "p1": 0.00091,
+      "p5": 0.00121,
+      "p50": 0.00212,
+      "p5_srgb8": 4
+     }
+    ],
+    "global_p1_lin": 0.00121,
+    "global_p01_lin": 0.00091,
+    "frac_pixels_black_le_2_of_255": 0.0004,
+    "near_p5_lin": 0.18858,
+    "far_p5_lin": 0.00197,
+    "near_minus_far_p5_lin": 0.18661,
+    "near_over_far_p5": 95.73,
+    "halo_inner": {
+     "rgb_lin": [
+      0.4793,
+      0.3916,
+      0.5149
+     ],
+     "hue_deg": 282.7,
+     "saturation": 0.24,
+     "hue_name": "violet",
+     "luminance_lin": 0.4191,
+     "r_lo_px": 68.7,
+     "r_hi_px": 161.6
+    },
+    "halo_mid_4_10pct_diag": {
+     "rgb_lin": [
+      0.3864,
+      0.314,
+      0.4397
+     ],
+     "hue_deg": 274.6,
+     "saturation": 0.286,
+     "hue_name": "violet",
+     "luminance_lin": 0.3385
+    },
+    "halo_radius_frac_diag": {
+     "r50": 0.07620167349713833,
+     "r10": 0.15687107332866132,
+     "r01": 0.32293954342368064
+    },
+    "halo_profile": [
+     [
+      0.0455,
+      0.707
+     ],
+     [
+      0.0504,
+      0.6264
+     ],
+     [
+      0.0559,
+      0.5455
+     ],
+     [
+      0.062,
+      0.4677
+     ],
+     [
+      0.0687,
+      0.3938
+     ],
+     [
+      0.0762,
+      0.327
+     ],
+     [
+      0.0845,
+      0.2697
+     ],
+     [
+      0.0937,
+      0.2217
+     ],
+     [
+      0.1038,
+      0.1836
+     ],
+     [
+      0.1151,
+      0.1498
+     ],
+     [
+      0.1276,
+      0.1183
+     ],
+     [
+      0.1415,
+      0.0902
+     ],
+     [
+      0.1569,
+      0.0666
+     ],
+     [
+      0.1739,
+      0.0494
+     ],
+     [
+      0.1928,
+      0.036
+     ],
+     [
+      0.2138,
+      0.0259
+     ],
+     [
+      0.237,
+      0.0192
+     ],
+     [
+      0.2627,
+      0.0138
+     ],
+     [
+      0.2913,
+      0.0093
+     ],
+     [
+      0.3229,
+      0.0066
+     ],
+     [
+      0.358,
+      0.0052
+     ],
+     [
+      0.3969,
+      0.004
+     ],
+     [
+      0.4401,
+      0.0031
+     ],
+     [
+      0.4879,
+      0.0021
+     ],
+     [
+      0.5409,
+      0.0017
+     ],
+     [
+      0.5997,
+      0.0015
+     ],
+     [
+      0.6648,
+      0.0012
+     ]
+    ]
+   },
+   "spike_length_deg": null
+  },
+  {
+   "file": "Midnight_sun_over_Inuvik_from_Dempster_Highway.jpg",
+   "analysis_size": [
+    1600,
+    1038
+   ],
+   "file_size": [
+    1920,
+    1245
+   ],
+   "crop_factor": 1.0,
+   "diag_fov_deg": 62.0,
+   "source": {
+    "x_px": 1015.4,
+    "y_px": 115.4,
+    "x_frac": 0.6346,
+    "y_frac": 0.1112,
+    "core_radius_px": 25.6,
+    "core_radius_frac_diag": 0.0134,
+    "core_area_px": 2063,
+    "method": "auto-blob",
+    "in_frame": true,
+    "dist_to_centre_frac_diag": 0.2399,
+    "field_angle_deg": 14.87
+   },
+   "exposure": {
+    "f_number": 27.0,
+    "focal_length_mm": 36.0,
+    "exposure_time": "1/180 s",
+    "iso": 640.0,
+    "camera": "NIKON D3X",
+    "lens": "28.0-300.0 mm f/3.5-5.6"
+   },
+   "framing": "minor_crop",
+   "ghosts_usable": true,
+   "note": "9-blade Nikon 28-300 at f/27: 18 thin spikes; a very faint large soft disc below the sun is too uncertain to count",
+   "starburst": {
+    "n_rings": 5,
+    "rings_used_px": [
+     76.9,
+     96.1,
+     120.1,
+     150.1,
+     187.6
+    ],
+    "harmonic": 18.0,
+    "tallest_peak_harmonic": 18.0,
+    "harmonic_peak_over_median": 19.34,
+    "half_harmonic_power": 0.75,
+    "harmonic_top": [
+     [
+      18.0,
+      19.34
+     ],
+     [
+      26.0,
+      7.15
+     ],
+     [
+      28.5,
+      3.66
+     ],
+     [
+      36.5,
+      3.62
+     ]
+    ],
+    "spike_angles_deg": [
+     0.5,
+     27.2,
+     44.0,
+     69.5,
+     86.5,
+     108.2,
+     124.0,
+     142.5,
+     167.5,
+     182.0,
+     208.5,
+     223.8,
+     248.5,
+     266.8,
+     284.3,
+     308.2,
+     321.5,
+     348.5
+    ],
+    "spacing": {
+     "median_deg": 18.375,
+     "std_deg": 4.973541103792254,
+     "n_found": 18
+    },
+    "spike_count_est": 18,
+    "spike_clear": true,
+    "spike_length_over_diag": {
+     "median": 0.0269,
+     "max": 0.0488,
+     "min": 0.0269,
+     "n": 18,
+     "n_reaching_frame_edge": 0
+    },
+    "spike_excess_slope_logV_vs_logr": null
+   },
+   "ghosts": {
+    "source_to_centre_frac_diag": 0.2399,
+    "axis_valid": false,
+    "ghosts": [],
+    "ghost_source": "skipped",
+    "note": "curated: no unambiguous lens ghost visible (scene texture / crop makes axis analysis unreliable)"
+   },
+   "veiling_halo": {
+    "radial_bins": [
+     {
+      "r_in": 0.03,
+      "r_out": 0.06,
+      "n": 30848,
+      "p1": 0.51442,
+      "p5": 0.53439,
+      "p50": 0.63221,
+      "p5_srgb8": 193
+     },
+     {
+      "r_in": 0.06,
+      "r_out": 0.1,
+      "n": 57327,
+      "p1": 0.4105,
+      "p5": 0.42822,
+      "p50": 0.53723,
+      "p5_srgb8": 175
+     },
+     {
+      "r_in": 0.1,
+      "r_out": 0.15,
+      "n": 94561,
+      "p1": 0.04821,
+      "p5": 0.06511,
+      "p50": 0.44918,
+      "p5_srgb8": 72
+     },
+     {
+      "r_in": 0.15,
+      "r_out": 0.22,
+      "n": 179527,
+      "p1": 0.02801,
+      "p5": 0.04013,
+      "p50": 0.36415,
+      "p5_srgb8": 56
+     },
+     {
+      "r_in": 0.22,
+      "r_out": 0.32,
+      "n": 347432,
+      "p1": 0.01349,
+      "p5": 0.01844,
+      "p50": 0.05434,
+      "p5_srgb8": 37
+     },
+     {
+      "r_in": 0.32,
+      "r_out": 0.45,
+      "n": 484730,
+      "p1": 0.00844,
+      "p5": 0.01416,
+      "p50": 0.04664,
+      "p5_srgb8": 32
+     },
+     {
+      "r_in": 0.45,
+      "r_out": 0.65,
+      "n": 437810,
+      "p1": 0.00667,
+      "p5": 0.01213,
+      "p50": 0.04442,
+      "p5_srgb8": 29
+     },
+     {
+      "r_in": 0.65,
+      "r_out": 1.2,
+      "n": 18285,
+      "p1": 0.00902,
+      "p5": 0.01591,
+      "p50": 0.03875,
+      "p5_srgb8": 34
+     }
+    ],
+    "global_p1_lin": 0.00907,
+    "global_p01_lin": 0.00366,
+    "frac_pixels_black_le_2_of_255": 0.0,
+    "near_p5_lin": 0.42822,
+    "far_p5_lin": 0.01416,
+    "near_minus_far_p5_lin": 0.41406,
+    "near_over_far_p5": 30.24,
+    "halo_inner": {
+     "rgb_lin": [
+      0.8879,
+      0.6724,
+      0.4735
+     ],
+     "hue_deg": 28.8,
+     "saturation": 0.467,
+     "hue_name": "orange",
+     "luminance_lin": 0.7039,
+     "r_lo_px": 33.3,
+     "r_hi_px": 79.9
+    },
+    "halo_mid_4_10pct_diag": {
+     "rgb_lin": [
+      0.7682,
+      0.5333,
+      0.3005
+     ],
+     "hue_deg": 29.9,
+     "saturation": 0.609,
+     "hue_name": "orange",
+     "luminance_lin": 0.5664
+    },
+    "halo_radius_frac_diag": {
+     "r50": 0.15447602190430232,
+     "r10": 0.22911489715563504,
+     "r01": 0.2979761438811977
+    },
+    "halo_profile": [
+     [
+      0.0215,
+      0.8137
+     ],
+     [
+      0.0245,
+      0.7761
+     ],
+     [
+      0.028,
+      0.7348
+     ],
+     [
+      0.0319,
+      0.6951
+     ],
+     [
+      0.0364,
+      0.6672
+     ],
+     [
+      0.0415,
+      0.6464
+     ],
+     [
+      0.0473,
+      0.6309
+     ],
+     [
+      0.054,
+      0.6171
+     ],
+     [
+      0.0616,
+      0.5981
+     ],
+     [
+      0.0702,
+      0.5599
+     ],
+     [
+      0.0801,
+      0.5286
+     ],
+     [
+      0.0913,
+      0.5053
+     ],
+     [
+      0.1042,
+      0.4785
+     ],
+     [
+      0.1188,
+      0.4581
+     ],
+     [
+      0.1355,
+      0.4382
+     ],
+     [
+      0.1545,
+      0.4067
+     ],
+     [
+      0.1762,
+      0.3783
+     ],
+     [
+      0.2009,
+      0.3399
+     ],
+     [
+      0.2291,
+      0.0767
+     ],
+     [
+      0.2613,
+      0.0622
+     ],
+     [
+      0.298,
+      0.0451
+     ],
+     [
+      0.3398,
+      0.0424
+     ],
+     [
+      0.3875,
+      0.0491
+     ],
+     [
+      0.442,
+      0.0483
+     ],
+     [
+      0.504,
+      0.0497
+     ],
+     [
+      0.5748,
+      0.039
+     ],
+     [
+      0.6555,
+      0.0397
+     ]
+    ]
+   },
+   "spike_length_deg": 1.67
+  },
+  {
+   "file": "Threading_the_Needle_With_a_Sunstar_52647287361_.jpg",
+   "analysis_size": [
+    1600,
+    1280
+   ],
+   "file_size": [
+    1920,
+    1536
+   ],
+   "crop_factor": 1.0,
+   "diag_fov_deg": 40.3,
+   "source": {
+    "x_px": 957.3,
+    "y_px": 465.0,
+    "x_frac": 0.5983,
+    "y_frac": 0.3633,
+    "core_radius_px": 63.1,
+    "core_radius_frac_diag": 0.0308,
+    "core_area_px": 12509,
+    "method": "auto-blob",
+    "in_frame": true,
+    "dist_to_centre_frac_diag": 0.1148,
+    "field_angle_deg": 4.63
+   },
+   "exposure": {
+    "f_number": 16.0,
+    "focal_length_mm": 59.2,
+    "exposure_time": "1/125 s",
+    "iso": 200.0,
+    "camera": "SONY ILCE-7RM4",
+    "lens": "24-70mm F2.8 DG DN | Art 019"
+   },
+   "framing": "cropped",
+   "ghosts_usable": true,
+   "note": "11-blade Sigma 24-70 Art at f/16: 22 spikes; delivered 5:4 crop of a 3:2 frame (axis unknown); pastel discs not on the sun-centre axis",
+   "starburst": {
+    "n_rings": 10,
+    "rings_used_px": [
+     189.3,
+     215.8,
+     245.9,
+     280.3,
+     319.5,
+     364.2,
+     415.1,
+     473.1,
+     539.3,
+     614.7
+    ],
+    "harmonic": 22.0,
+    "tallest_peak_harmonic": 22.0,
+    "harmonic_peak_over_median": 11.77,
+    "half_harmonic_power": 0.76,
+    "harmonic_top": [
+     [
+      22.0,
+      11.77
+     ],
+     [
+      6.0,
+      6.15
+     ],
+     [
+      14.5,
+      1.87
+     ],
+     [
+      30.5,
+      1.36
+     ]
+    ],
+    "spike_angles_deg": [
+     7.5,
+     21.2,
+     38.2,
+     70.2,
+     88.0,
+     124.5,
+     141.5,
+     156.0,
+     174.0,
+     198.0,
+     220.5,
+     252.0,
+     268.0,
+     286.5,
+     299.5,
+     317.2,
+     348.2
+    ],
+    "spacing": {
+     "median_deg": 18.0,
+     "std_deg": 7.018758848866848,
+     "n_found": 17
+    },
+    "spike_count_est": 22,
+    "spike_clear": true,
+    "spike_length_over_diag": {
+     "median": 0.1669,
+     "max": 0.3776,
+     "min": 0.0616,
+     "n": 17,
+     "n_reaching_frame_edge": 0
+    },
+    "spike_excess_slope_logV_vs_logr": 0.08
+   },
+   "ghosts": {
+    "source_to_centre_frac_diag": 0.1148,
+    "axis_valid": false,
+    "ghosts": [],
+    "ghost_source": "skipped",
+    "note": "curated: no unambiguous lens ghost visible (scene texture / crop makes axis analysis unreliable)"
+   },
+   "veiling_halo": {
+    "radial_bins": [
+     {
+      "r_in": 0.03,
+      "r_out": 0.06,
+      "n": 35609,
+      "p1": 0.72918,
+      "p5": 0.76823,
+      "p50": 0.8835,
+      "p5_srgb8": 227
+     },
+     {
+      "r_in": 0.06,
+      "r_out": 0.1,
+      "n": 84408,
+      "p1": 0.29808,
+      "p5": 0.35998,
+      "p50": 0.61879,
+      "p5_srgb8": 162
+     },
+     {
+      "r_in": 0.1,
+      "r_out": 0.15,
+      "n": 164866,
+      "p1": 0.09442,
+      "p5": 0.11554,
+      "p50": 0.23103,
+      "p5_srgb8": 95
+     },
+     {
+      "r_in": 0.15,
+      "r_out": 0.22,
+      "n": 341620,
+      "p1": 0.03398,
+      "p5": 0.04527,
+      "p50": 0.12108,
+      "p5_srgb8": 60
+     },
+     {
+      "r_in": 0.22,
+      "r_out": 0.32,
+      "n": 588903,
+      "p1": 0.01047,
+      "p5": 0.01708,
+      "p50": 0.07097,
+      "p5_srgb8": 35
+     },
+     {
+      "r_in": 0.32,
+      "r_out": 0.45,
+      "n": 626831,
+      "p1": 0.00271,
+      "p5": 0.00564,
+      "p50": 0.03774,
+      "p5_srgb8": 17
+     },
+     {
+      "r_in": 0.45,
+      "r_out": 0.65,
+      "n": 193886,
+      "p1": 0.00087,
+      "p5": 0.00128,
+      "p50": 0.01291,
+      "p5_srgb8": 4
+     }
+    ],
+    "global_p1_lin": 0.00167,
+    "global_p01_lin": 0.00087,
+    "frac_pixels_black_le_2_of_255": 0.0004,
+    "near_p5_lin": 0.35998,
+    "far_p5_lin": 0.00346,
+    "near_minus_far_p5_lin": 0.35652,
+    "near_over_far_p5": 104.04,
+    "halo_inner": {
+     "rgb_lin": [
+      0.9823,
+      0.6654,
+      0.4233
+     ],
+     "hue_deg": 26.0,
+     "saturation": 0.569,
+     "hue_name": "orange",
+     "luminance_lin": 0.7153,
+     "r_lo_px": 82.0,
+     "r_hi_px": 192.3
+    },
+    "halo_mid_4_10pct_diag": {
+     "rgb_lin": [
+      0.9823,
+      0.6308,
+      0.3763
+     ],
+     "hue_deg": 25.2,
+     "saturation": 0.617,
+     "hue_name": "orange",
+     "luminance_lin": 0.6871
+    },
+    "halo_radius_frac_diag": {
+     "r50": 0.09828920069507259,
+     "r10": 0.2432259523609718,
+     "r01": 0.5442411091095857
+    },
+    "halo_profile": [
+     [
+      0.0486,
+      0.8716
+     ],
+     [
+      0.0537,
+      0.8349
+     ],
+     [
+      0.0594,
+      0.7963
+     ],
+     [
+      0.0657,
+      0.7518
+     ],
+     [
+      0.0727,
+      0.6927
+     ],
+     [
+      0.0804,
+      0.6239
+     ],
+     [
+      0.0889,
+      0.5348
+     ],
+     [
+      0.0983,
+      0.4371
+     ],
+     [
+      0.1087,
+      0.3319
+     ],
+     [
+      0.1202,
+      0.2462
+     ],
+     [
+      0.1329,
+      0.1868
+     ],
+     [
+      0.147,
+      0.1561
+     ],
+     [
+      0.1626,
+      0.1345
+     ],
+     [
+      0.1798,
+      0.1268
+     ],
+     [
+      0.1989,
+      0.1082
+     ],
+     [
+      0.2199,
+      0.0929
+     ],
+     [
+      0.2432,
+      0.0871
+     ],
+     [
+      0.269,
+      0.0732
+     ],
+     [
+      0.2975,
+      0.0608
+     ],
+     [
+      0.329,
+      0.044
+     ],
+     [
+      0.3638,
+      0.0421
+     ],
+     [
+      0.4024,
+      0.0342
+     ],
+     [
+      0.445,
+      0.0285
+     ],
+     [
+      0.4921,
+      0.0147
+     ],
+     [
+      0.5442,
+      0.0031
+     ],
+     [
+      0.6019,
+      0.0025
+     ]
+    ]
+   },
+   "spike_length_deg": 6.72
+  }
+ ],
+ "summary": {
+  "n_photos": 14,
+  "spike_count_est": {
+   "min": 10.0,
+   "median": 18.0,
+   "max": 22.0,
+   "n": 4
+  },
+  "spike_length_over_diag": {
+   "min": 0.0269,
+   "median": 0.0816,
+   "max": 0.1669,
+   "n": 4
+  },
+  "n_visible_ghosts_per_photo": {
+   "min": 1.0,
+   "median": 1.0,
+   "max": 4.0,
+   "n": 6
+  },
+  "ghost_t": {
+   "min": -1.124,
+   "median": -0.3855,
+   "max": 1.462,
+   "n": 8
+  },
+  "ghost_hue_names": {
+   "green": 6,
+   "orange": 1,
+   "red": 2,
+   "yellow": 2
+  },
+  "ghost_radius_frac_diag": {
+   "min": 0.007,
+   "median": 0.012,
+   "max": 0.056,
+   "n": 11
+  },
+  "ghost_contrast_ratio": {
+   "min": 1.852,
+   "median": 2.711,
+   "max": 7.397,
+   "n": 11
+  },
+  "ghost_saturation": {
+   "min": 0.498,
+   "median": 0.94,
+   "max": 1.0,
+   "n": 11
+  },
+  "near_over_far_p5": {
+   "min": 0.15,
+   "median": 28.785,
+   "max": 231.92,
+   "n": 14
+  },
+  "core_radius_frac_diag": {
+   "min": 0.0005,
+   "median": 0.0204,
+   "max": 0.0615,
+   "n": 14
+  }
+ }
+}

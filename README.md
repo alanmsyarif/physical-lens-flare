@@ -1,110 +1,82 @@
-# Blender 5.0 Physically Based Real-Time Lens Flare (50mm f/1.4 Double-Gauss)
+# Physically Based Lens Flare for Blender 5 (real 50 mm f/1.4 Double-Gauss)
 
-A science-accurate, real-time optical lens flare pipeline for the **Blender 5.0+ GPU Compositor**. Every visual element—two-bounce lens ghosts, spectral rainbow starbursts, ciliary corona needles, and wide-angle veiling glare—is derived offline from optical glass prescriptions, thin-film interference equations, and Fraunhofer wave diffraction, then rebuilt natively in Blender 5's GPU compositor with zero FFT lag, automatic HDR occlusion, and zero-Python live light tracking.
+Lens flare computed from one real, published lens and a real camera image chain, applied to scene-linear Cycles plates.
+Goal and method: [`docs/DEEPER_BRIEF.md`](docs/DEEPER_BRIEF.md). Module contract and APIs: [`docs/V3_ARCHITECTURE.md`](docs/V3_ARCHITECTURE.md).
 
-![Hero 1080p AgX Render](docs/images/hero_deg14.png)
+![hero_A, preview quality](docs/images/v3_hero_A_preview.png)
 
-## Key Features
+## What it models
 
-- **Real Optical Physics (Not Presets):**
-  - Exact 3D non-paraxial sequential and two-bounce ghost ray tracing (`66` surface pairs on a 7-element, 12-surface **50mm f/1.4 Double-Gauss** lens).
-  - Official **Schott Sellmeier** dispersion equations $n(\lambda)$ and exact **2×2 polarized oblique Transfer-Matrix Method (TMM)** thin-film anti-reflection coatings (Zeiss T*-style 3-layer broadband AR + single-layer $\text{MgF}_2$).
-  - Realistic **9-blade curved iris diaphragm** + mechanical barrel semi-diameters producing authentic caustic rims, astroid/swallowtail folds, and off-axis cat's-eye clipping.
-  - **100-wavelength (390–700 nm)** CIE 1931 2° Fraunhofer diffraction FFT with sub-micron optical polishing phase roughness (`0.21 rad` RMS, Strehl `0.954`) and micro-dust motes for authentic rainbow ciliary corona needles.
-- **Zero-FFT Real-Time GPU Compositor Architecture:**
-  - Eliminates Blender's heavy full-res `CompositorNodeConvolve` (`~220 ms`) and `CompositorNodeGlare` (`~55 ms`).
-  - Vectorized `2 × VectorMath(DOT_PRODUCT) + MapUV(Clip)` affine ghost projection on `128×128` 3-regime float32 sprites (`0.35×` ghost canvas) with float16-safe kilo-flux scaling.
-  - Exact `512×512` Fraunhofer starburst + ciliary corona placed at native `1920×1080` via `MapUV(Clip)` (`60.31 dB` PSNR vs exact FFT).
-  - 3-level NNLS-fitted `Fast Gaussian` pyramid (`0.25×, 0.125×, 0.0625×`, `55.86 dB` PSNR vs CIE Glare Spread Function) providing full-scene veiling glare across all highlights and specular reflections.
-- **Zero-Python Live Tracking & Real HDR Occlusion:**
-  - Native Blender **Simple-Expression Drivers** (`is_simple_expression = True`) project any 3D Light through the active Camera in real time—works immediately even with **Auto-Run Python Scripts disabled (`--disable-autoexec`)** and zero security popups.
-  - GPU `MapUV` occlusion sampler measures actual rendered HDR light visibility so foreground geometry smoothly dims and fully blocks ghosts and starbursts (`0.0` flux behind solid pillars).
+- **Lens:** US 3,560,079 Example 1 (Nikon, 1971), modified Gauss, 7 elements / 5 groups, F:1.4, scaled to 50 mm.
+  Catalogue Schott glasses matched by nd/νd. Verified independently with `rayoptics`: EFL 49.9994 mm (−0.001 %), F/# 1.4000.
+- **Ghosts:** every two-bounce path (120 lens pairs and 16 sensor-stack pairs) is traced per frame, with no baked angle regimes.
+  - 31 wavelengths, Sellmeier dispersion, per-ray thin-film reflectance at the local incidence angle, realistic multicoat recipes.
+  - A 9-blade curved iris whose roundness changes with f-number.
+  - Fresnel edge ringing, validated against direct Fresnel propagation.
+- **Sensor stack:** IR-cut filter, cover glass and sensor reflection ghosts come out of the same tracer.
+- **Diffraction:** spectral PSF of the real iris at the true f-number and pixel pitch (18 spikes for 9 blades).
+  Physical polishing roughness and a MIL-STD-1246C dust model.
+- **Veiling glare:** wide scatter PSF set to an ISO 9358 veiling glare index of 1.0 %, which lifts blacks frame-wide.
+- **Camera chain:** HDR convolution of the whole plate, lateral colour and relative illumination from real rays, shot and read
+  noise and PRNU, then Blender's own AgX view transform.
+- **Radiometry:** the sun's energy is the sum of the plate's `SunDisc` pass, so occlusion is included automatically.
+  Ghosts = E_src × RI(source) × layer, and there are no other gains.
+- **Scene:** Poly Haven `rogland_sunset` (unclipped, sun removed and replaced by a calibrated sun lamp plus a visible disc)
+  with CC0 photoscanned Namaqualand assets.
 
-![9-Frame Occlusion and Tracking Sweep](docs/images/occlusion_sweep_sheet.png)
+## Run
 
-## Quick Start (Blender 5.0+)
-
-All runtime 32-bit float OpenEXR assets (`31` files) are **packed directly inside the `.blend` files**:
-
-1. Open [`blend/double_gauss_50mm_showcase.blend`](blend/double_gauss_50mm_showcase.blend) in **Blender 5.0.1+** (no Python auto-run required).
-2. Switch the 3D Viewport to Rendered/Material Preview with **Viewport Compositor = Always** (or scrub frames `1–9`).
-3. Move `HeroKeyLight`, rotate/move `HeroCam`, or adjust focal length—the flare tracks automatically and occludes behind `OccluderPillar`.
-4. To reuse the compositor node group in your own scene, **File → Append** `DoubleGauss_50mm_LensFlare` (10 ghosts) or `DoubleGauss_50mm_LensFlare_8G_Fast` (8 ghosts) from [`blend/double_gauss_50mm_lens_flare.blend`](blend/double_gauss_50mm_lens_flare.blend).
-
-## Validation & Benchmarks
-
-All verification JSON reports are stored in [`validation/`](validation/):
-
-| Check | Measured | Reference / Target | Status |
-| :--- | :--- | :--- | :--- |
-| TMM thin-film optical reciprocity | `1.13e-17` max error | `0.0` | Pass |
-| Cooke Triplet 50mm f/4.5 (15 pairs, 3D vs paraxial ABCD @ 1°) | `0.2127%` centroid, `0.5801%` mag | `< 1.0%` | Pass |
-| Double-Gauss 50mm f/1.4 primary optics | `EFL = 50.000 mm`, RMS spot `0.0108 mm` (f/2.0) | `50.0 ± 1.0 mm` | Pass |
-| Airy first dark ring (50mm f/2.8, λ = 550 nm) | `1.219651 λ/D` | `1.219670 λ/D` (`0.00154%` err) | Pass |
-| N-blade aperture spike counts (`N = 5, 6, 7, 8, 9`) | `10, 6, 14, 8, 18` | `2N` (odd), `N` (even) | Pass |
-| Spectral dispersion ratio (`650 nm / 450 nm` first null) | `1.444257` | `1.444444` (`0.0130%` err) | Pass |
-| Zero-Python driver tracking error (9 frames, `--disable-autoexec`) | **`0.0001 px`** max | `< 2.0 px` | Pass |
-| Solid-pillar occlusion attenuation (`F01`, `F05`) | **`0.0` flux** (`1.51M` unoccluded) | `0.0` | Pass |
-| Auto HDR flux recovery calibration | `1000000.7 / 1000000.0` (`1.0000`) | `1.00` | Pass |
-| Starburst vs exact `512×512` Fraunhofer FFT | **`60.31 dB` PSNR**, sum ratio `1.0000` | High fidelity | Pass |
-| 3-level CIE veiling pyramid vs `psf_veiling_glare_256.exr` | **`55.86 dB` PSNR**, `R² = 0.9990` | High fidelity | Pass |
-| 15-ghost compositor vs 66-pair ray-traced `gt_sweep_deg14.exr` | **`39.57 dB` PSNR**, energy ratio `0.8214` | `~0.90` in-frame | Pass |
-| **RTX 5050 1080p GPU pass time** (`K=1..8` warmed slope) | **`4.92 ms`** (8G), **`6.52 ms`** (10G) | `44–59×` faster than v1 (`289 ms`) | 60 FPS budget |
-
-### Visual Diagnostics
-
-| Ray-Traced 2-Bounce Ghost Bank (16 × 3 Regimes) | 9-Blade Curved Iris & Ciliary Corona |
-| :---: | :---: |
-| ![Ghost Sprites](docs/images/ghost_sprites_sheet.png) | ![Diffraction Closeup](docs/images/diffraction_closeup.png) |
-
-| CIE Veiling Pyramid Fit (`55.86 dB`) | Solid-Pillar Occlusion (`0.0` Leak) |
-| :---: | :---: |
-| ![Pyramid Fit](docs/images/pyramid_fit_comparison.png) | ![Occluded Frame](docs/images/occluded_behind_pillar.png) |
-
-## Repository Structure
-
-```text
-├── blend/                          # Ready-to-open packed Blender 5.0 .blend files
-│   ├── double_gauss_50mm_showcase.blend
-│   └── double_gauss_50mm_lens_flare.blend
-├── src/physical_lens_flare/        # Core Python physics & Blender 5 rig package
-│   ├── exr_io.py                   # Zero-dependency float32 linear OpenEXR writer/reader
-│   ├── optics_engine.py            # 3D non-paraxial ray tracer, Sellmeier, TMM AR coatings
-│   ├── diffraction_engine.py       # 100-wavelength Fraunhofer FFT, ciliary corona, CIE GSF
-│   ├── fast_assets.py              # Atlas packer & NNLS 3-level CIE veiling pyramid fitter
-│   └── blender_rig.py              # Blender 5.0 GPU compositor node builder & simple drivers
-├── scripts/                        # Reproducible build & verification CLI entry points
-│   ├── build_all.py                # Rebuilds all offline EXRs, manifests, and validation plots
-│   ├── build_showcase.py           # Rebuilds packed .blend files & runs occlusion test
-│   └── verify_and_benchmark.py     # Flux calibration, PSNR checks, & GPU slope benchmark
-├── assets/                         # Optical & kernel manifests (heavy EXRs gitignored)
-├── validation/                     # JSON validation reports & benchmark measurements
-└── docs/images/                    # Rendered visual proofs & optical verification plots
-```
-
-## Rebuilding From Scratch
-
-Requires **Python 3.10+** (`numpy`, `scipy`, `pillow`) and **Blender 5.0+**:
+Requires Python 3.10+ (`pip install -r requirements.txt`, including numba) and Blender 5.3.
 
 ```bash
-pip install -r requirements.txt
-
-# 1. Regenerate all offline optical ghosts, Fraunhofer diffraction kernels, 128px sprites, and CIE pyramid fit
-python scripts/build_all.py
-
-# 2. Rebuild packed Blender 5.0 .blend files and run the 9-frame --disable-autoexec occlusion sweep
-blender --background --disable-autoexec --python scripts/build_showcase.py
-
-# 3. Run flux calibration, ground-truth PSNR fidelity checks, and RTX 5050 GPU slope benchmark
-blender --background --disable-autoexec --python scripts/verify_and_benchmark.py
+python scripts/build_scene_v3.py --hero-only          # downloads CC0 assets, builds the .blend, renders hero plates (~8 min first run)
+python scripts/render_cinematic.py                    # flare + camera chain on every plate -> renders/v3/final/*.exr, *.png
+python scripts/render_cinematic.py --only hero_A --quality preview --f-number 11
+python scripts/build_scene_v3.py --stage render --frames 0:48   # optional 48-frame light sweep plates
+python -m pytest tests                                # 39 tests, about 1 min
+python scripts/cycles_glass_ground_truth.py --angles 0 5 10 15 20   # independent glass-in-Cycles check (~23 min)
 ```
+
+Timings on an RTX 5050 / 24 threads at 1920×1080:
+- Lens products (PSF, veil, maps), once per f-number: about 20 s.
+- Ghost layer: about 23 s (hero) or 5–8 s (preview).
+- Chain plus AgX: about 6 s.
+
+## Verification (independent of this code)
+
+| check | result | source |
+| --- | --- | --- |
+| Lens first-order vs `rayoptics` | EFL 49.9994 mm, BFL 37.4452 mm, F/# 1.4000 | `research/lens/REPORT.md` |
+| Cycles glass render (no shared code), 10° | primary within 0.8 µm of the exact chief ray; 6/6 compact ghosts on predicted 2-bounce landings | `research/cycles_gt/REPORT.md` |
+| Fresnel ringing vs direct propagation | edge-zone RMS 0.017 (hard edge 0.143) | `research/optics_v3/REPORT.md` |
+| Diffraction laws | Airy null 1.22 λN, 18 spikes for 9 blades, kernel energy 1 | `tests/test_imaging_v3.py` |
+| Veiling glare index | 0.999 % (published 0.3–3 % for primes) | `research/imaging_v3/REPORT.md` |
+| Sun calibration | visible disc energy / lamp = 1.00025 | `research/scene_v3/REPORT.md` |
+| Real-photo targets | 14 freely licensed flare photos measured | `research/reference_photos/REALISM_TARGETS.md` |
+
+## Known approximations
+
+The individual reports list every assumption. The main ones:
+- Sensor reflectance (0.05) and the IR-cut filter design are not vendor data.
+- Spectrum is 400–700 nm only.
+- One field-independent PSF per frame.
+- The plate is an ideal pinhole without distortion (the sun differs from the real lens by ≤ 2 px).
+- The HDRI still carries traces of its capture lens's own glare.
+- The comparison of our tracer against the Cycles ground truth, the visual review against real photos and the 48-frame sweep render have not been run yet.
+
+## Legacy v2 real-time compositor rig
+
+`blend/*.blend`, `src/physical_lens_flare/blender_rig.py`, `scripts/build_showcase.py` and `scripts/verify_and_benchmark.py` are the
+earlier real-time GPU-compositor rig. It was built on an invented prescription and art-directed coatings; `research/AUDIT.md` lists its defects.
+Its packed `.blend` files still open. Its sprite assets can no longer be rebuilt, because the generator that made them was replaced by the v3 tracer.
 
 ## References
 
+- Wakimoto, Z. & Simizu, S. (1971). US Patent 3,560,079, *Photographic lens of large aperture ratio*.
 - Hullin, M. B., Eisemann, E., Seidel, H.-P., & Lee, S. (2011). *Physically-Based Real-Time Lens Flare Rendering*. ACM SIGGRAPH.
-- Lee, S., & Eisemann, E. (2013). *Practical Real-Time Lens-Flare Rendering*. Computer Graphics Forum (EGSR).
 - Wyman, C., Sloan, P.-P., & Shirley, P. (2013). *Simple Analytic Approximations to the CIE XYZ Color Matching Functions*. JCGT.
+- Stover, J. C. *Optical Scattering*, 3rd ed. Born, M. & Wolf, E. *Principles of Optics*, ch. 8.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Reference photos in `research/reference_photos/` keep their own CC licences (see `sources.json`).

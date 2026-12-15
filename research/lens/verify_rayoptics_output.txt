@@ -1,0 +1,66 @@
+rayoptics 0.9.12, opticalglass 2.0.3, numpy 2.5.5
+prescription: C:\Users\user\Documents\blender5-physical-lens-flare\research\lens\prescription.json  (Nippon Kogaku modified Gauss 50 mm f/1.4 (US 3,560,079 Example 1, x50))
+
+[0] GLASS MAP (nd, vd from the Sellmeier medium class used here; mismatch = catalogue - patent)
+    ModelGlass d-line check: n(587.5618) = 1.664460 vs patent nd 1.66446
+    S01  N-BASF2  nd 1.66446 vd 36.00 | patent 1.66446 / 35.9 | dnd +0.00000 dvd +0.10 | JSON consistent: True
+    S03  P-LAK35  nd 1.69350 vd 53.20 | patent 1.69350 / 53.4 | dnd -0.00000 dvd -0.20 | JSON consistent: True
+    S04  N-SF2    nd 1.64769 vd 33.82 | patent 1.64831 / 33.8 | dnd -0.00062 dvd +0.02 | JSON consistent: True
+    S06  N-SF15   nd 1.69892 vd 30.20 | patent 1.69895 / 30.1 | dnd -0.00003 dvd +0.10 | JSON consistent: True
+    S07  N-LAK8   nd 1.71300 vd 53.83 | patent 1.71300 / 53.9 | dnd +0.00000 dvd -0.07 | JSON consistent: True
+    S09  N-LAK12  nd 1.67790 vd 55.20 | patent 1.67790 / 55.5 | dnd +0.00000 dvd -0.30 | JSON consistent: True
+    S11  N-LAK8   nd 1.71300 vd 53.83 | patent 1.71300 / 53.9 | dnd +0.00000 dvd -0.07 | JSON consistent: True
+
+[1] FIRST ORDER, 587.5618 nm, paraxial (rayoptics).  stated = patent value x50
+                                 EFL mm   BFL mm  F/# (JSON stop)    L mm
+    stated (patent x50)         50.0000  37.5000           1.4000  50.500
+    rayoptics, patent nd/vd     50.0116  37.4972           1.4008  50.575
+      error vs stated [%]        +0.023   -0.007           +0.054  +0.149
+    rayoptics, SCHOTT Sellmeier  49.9994  37.4452           1.4000  50.575
+      error vs stated [%]        -0.001   -0.146           +0.003  +0.149
+    JSON last t_mm = 37.445 vs rayoptics catalogue BFL 37.4452 (diff -0.0002 mm)
+    F/# column = EFL / (2 * pupil magnification * JSON stop radius 12.29 mm)
+
+[2] PUPILS (distances in mm; ENP from S1 vertex, positive = inside the lens; EXP from S12 vertex)
+    patent     ENP dist  25.098 r  17.861 | EXP dist  -71.271 r  38.846
+    catalogue  ENP dist  25.102 r  17.857 | EXP dist  -71.274 r  38.828
+    patent first/second-set Seidel sums give ENP = (B-II)/A = 0.5004 f = 25.02 mm; rayoptics patent-glass ENP = 25.10 mm (+0.31 %)
+
+[3] STOP POSITION from patent Example 1 Seidel sums (normalisation-free ratios, patent glasses)
+    IV/III        patent   -4.4575  rayoptics at JSON stop   -4.5011  -> fitted stop z = 0.4523 f
+    II^2/(I*III)  patent   -0.1275  rayoptics at JSON stop   -0.1183  -> fitted stop z = 0.4482 f
+    II*V/III^2    patent   12.0287  rayoptics at JSON stop   11.7323  -> fitted stop z = 0.4491 f
+    JSON stop z = 0.4500 f (22.50 mm from S1); mean fit 0.4499 f, spread 0.0041 f; |JSON - fit| = 0.01 mm
+
+[4] REAL RAYS vs patent FIG. 2 (patent glasses, JSON stop; aberrations in units of f)
+    longitudinal spherical aberration F/1.4: +0.0084   (FIG. 2: +0.0093)
+    longitudinal spherical aberration F/2  : -0.0028   (FIG. 2: -0.0036)
+    distortion 16 deg -1.05 %, 23 deg -2.09 %   (FIG. 2: about -1.1 %, -1.95 %)
+    astigmatism 16.0 deg: S -0.0020  T -0.0022   (FIG. 2: S ~ T ~ -0.002)
+    astigmatism 23.0 deg: S -0.0009  T -0.0079   (FIG. 2: S ~ +0.002, T ~ -0.0095)
+
+[5] CLEAR APERTURES (catalogue glasses; real rays aimed at points of the stop plane, stop radius = JSON)
+    surface    |R| mm  SD JSON  FIG.1  on-axis  margin
+                                       rim ray     [%]
+    S01         38.27    19.60   19.2    18.63    +5.2
+    S02        125.27    19.20   19.2    18.03    +6.5
+    S03         28.68    17.80   17.0    16.90    +5.3
+    S04        620.21    17.00   17.0    15.54    +9.4
+    S05         16.20    12.90   12.3    12.32    +4.7
+    STOP        plane    12.29           12.29    -0.0
+    S06         14.46    12.50   12.0    11.95    +4.6
+    S07        193.80    16.40   16.4    15.53    +5.6
+    S08         22.68    17.20   16.4    16.38    +5.0
+    S09        116.28    17.30   16.7    17.13    +1.0
+    S10         31.79    17.30   16.7    17.18    +0.7
+    S11         77.52    19.30   19.3    15.69   +23.0
+    S12        843.87    19.30   19.3    15.40   +25.3
+    on-axis f/1.4 beam clipped nowhere: True;  surfaces cleared by < 3 %: ['S09', 'S10']
+    edge thickness of each element at its semi-diameters, mm: S01 2.44, S03 2.49, S04 7.91, S06 8.82, S07 1.10, S09 0.34, S11 0.44   (min 0.34, must be > 0)
+    geometric transmission of the f/1.4 beam (stop-area share, cos^4 not included): 0 deg 1.000 (-0.00 stops), 8 deg 0.875 (0.19 stops), 16 deg 0.633 (0.66 stops), 23 deg 0.355 (1.50 stops)
+    share of stop points that have any real ray (no TIR / miss): 0 deg 1.000, 8 deg 1.000, 16 deg 1.000, 23 deg 1.000
+    surfaces that clip first at 23 deg (stop-grid points blocked): {'S01': 82, 'S09': 47, 'S07': 42, 'S06': 29, 'S10': 2}
+    an unvignetted 23 deg field would need S1 semi-diameter 25.4 mm (FIG. 1 draws 19.2): vignetted by design
+    real marginal ray from stop edge: sin u' = 0.3739 (1/(2 sin u') = 1.337); stop radius giving sine-F/1.4 = 11.81 mm
+
+wrote 'rayoptics' block to C:\Users\user\Documents\blender5-physical-lens-flare\research\lens\prescription.json

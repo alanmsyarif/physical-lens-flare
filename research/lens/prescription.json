@@ -1,0 +1,401 @@
+{
+ "name": "Nippon Kogaku modified Gauss 50 mm f/1.4 (US 3,560,079 Example 1, x50)",
+ "units": "mm",
+ "reference_wavelength_nm": 587.5618,
+ "conventions": "Same as optics_engine.Surface: R_mm null = plane (np.inf), glass = medium AFTER the surface, t_mm = vertex distance to the next entry, last t_mm = vertex S12 -> image plane (paraxial focus, d line, catalogue glasses), STOP = flat entry with is_stop. sellmeier: lambda in um, C in um^2. semi_diam_mm of the STOP = paraxial F/1.4 radius.",
+ "source": {
+  "patent": "US 3,560,079, 'Photographic lens of large aperture ratio', Wakimoto & Simizu, Nippon Kogaku K.K.",
+  "dates": "filed 1968-12-13 (continuation-in-part of Ser. 460,634, 1965-06-02; Japan priority 1964-11-12), granted 1971-02-02",
+  "example": "Example 1 (7 elements / 5 groups, F:1.4, 2w = 46 deg, S = 0.75 f, L = 1.01 f)",
+  "url": "https://patents.google.com/patent/US3560079A/en",
+  "pdf": "https://patentimages.storage.googleapis.com/pdfs/US3560079.pdf",
+  "scaling": "all lengths x50 (patent f = 1 -> 50 mm nominal)",
+  "caveat": "Example 1 is a published design example; that it equals the production Nikkor-S 50/1.4 is unverified."
+ },
+ "stated": {
+  "f_mm": 50.0,
+  "f_number": 1.4,
+  "half_field_deg": 23.0,
+  "back_focus_S_mm": 37.5,
+  "total_length_L_mm": 50.5,
+  "note": "patent values f=1, S=0.75f, L=1.01f scaled x50"
+ },
+ "paraxial_numpy": {
+  "efl_mm": 49.9994,
+  "bfl_mm": 37.4452,
+  "stop_radius_f1.4_mm": 12.29,
+  "stop_z_from_S1_mm": 22.5
+ },
+ "surfaces": [
+  {
+   "R_mm": 38.275,
+   "t_mm": 6.3,
+   "glass_catalog_name": "N-BASF2",
+   "glass_engine_key": "N-BaSF2",
+   "nd": 1.66446,
+   "vd": 36.001,
+   "sellmeier": {
+    "B1": 1.53652081,
+    "B2": 0.156971102,
+    "B3": 1.30196815,
+    "C1": 0.0108435729,
+    "C2": 0.0562278762,
+    "C3": 131.3397
+   },
+   "patent_nd": 1.66446,
+   "patent_vd": 35.9,
+   "semi_diam_mm": 19.6,
+   "semi_diam_fig1_mm": 19.2,
+   "is_stop": false,
+   "label": "S01_G1_front",
+   "patent_symbol": "r1/d1"
+  },
+  {
+   "R_mm": 125.265,
+   "t_mm": 0.095,
+   "glass_catalog_name": "AIR",
+   "glass_engine_key": "AIR",
+   "nd": 1.0,
+   "vd": 0.0,
+   "sellmeier": {
+    "B1": 0.0,
+    "B2": 0.0,
+    "B3": 0.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3": 0.0
+   },
+   "patent_nd": 1.0,
+   "patent_vd": 0.0,
+   "semi_diam_mm": 19.2,
+   "semi_diam_fig1_mm": 19.2,
+   "is_stop": false,
+   "label": "S02_G1_rear",
+   "patent_symbol": "r2/d2"
+  },
+  {
+   "R_mm": 28.68,
+   "t_mm": 8.43,
+   "glass_catalog_name": "P-LAK35",
+   "glass_engine_key": "P-LaK35",
+   "nd": 1.6935,
+   "vd": 53.2,
+   "sellmeier": {
+    "B1": 1.3932426,
+    "B2": 0.418882766,
+    "B3": 1.043807,
+    "C1": 0.00715959695,
+    "C2": 0.0233637446,
+    "C3": 88.3284426
+   },
+   "patent_nd": 1.6935,
+   "patent_vd": 53.4,
+   "semi_diam_mm": 17.8,
+   "semi_diam_fig1_mm": 17.0,
+   "is_stop": false,
+   "label": "S03_G2_front",
+   "patent_symbol": "r3/d3"
+  },
+  {
+   "R_mm": 620.205,
+   "t_mm": 1.645,
+   "glass_catalog_name": "N-SF2",
+   "glass_engine_key": "N-SF2",
+   "nd": 1.64769,
+   "vd": 33.82,
+   "sellmeier": {
+    "B1": 1.47343127,
+    "B2": 0.163681849,
+    "B3": 1.36920899,
+    "C1": 0.0109019098,
+    "C2": 0.0585683687,
+    "C3": 127.404933
+   },
+   "patent_nd": 1.64831,
+   "patent_vd": 33.8,
+   "semi_diam_mm": 17.0,
+   "semi_diam_fig1_mm": 17.0,
+   "is_stop": false,
+   "label": "S04_G2G3_cem",
+   "patent_symbol": "r4/d4"
+  },
+  {
+   "R_mm": 16.2,
+   "t_mm": 6.03,
+   "glass_catalog_name": "AIR",
+   "glass_engine_key": "AIR",
+   "nd": 1.0,
+   "vd": 0.0,
+   "sellmeier": {
+    "B1": 0.0,
+    "B2": 0.0,
+    "B3": 0.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3": 0.0
+   },
+   "patent_nd": 1.0,
+   "patent_vd": 0.0,
+   "semi_diam_mm": 12.9,
+   "semi_diam_fig1_mm": 12.3,
+   "is_stop": false,
+   "label": "S05_G3_rear",
+   "patent_symbol": "r5/d5"
+  },
+  {
+   "R_mm": null,
+   "t_mm": 10.25,
+   "glass_catalog_name": "AIR",
+   "glass_engine_key": "AIR",
+   "nd": 1.0,
+   "vd": 0.0,
+   "sellmeier": {
+    "B1": 0.0,
+    "B2": 0.0,
+    "B3": 0.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3": 0.0
+   },
+   "patent_nd": 1.0,
+   "patent_vd": 0.0,
+   "semi_diam_mm": 12.29,
+   "semi_diam_fig1_mm": null,
+   "is_stop": true,
+   "label": "STOP",
+   "patent_symbol": "stop"
+  },
+  {
+   "R_mm": -14.46,
+   "t_mm": 2.035,
+   "glass_catalog_name": "N-SF15",
+   "glass_engine_key": "N-SF15",
+   "nd": 1.69892,
+   "vd": 30.201,
+   "sellmeier": {
+    "B1": 1.57055634,
+    "B2": 0.218987094,
+    "B3": 1.50824017,
+    "C1": 0.0116507014,
+    "C2": 0.0597856897,
+    "C3": 132.709339
+   },
+   "patent_nd": 1.69895,
+   "patent_vd": 30.1,
+   "semi_diam_mm": 12.5,
+   "semi_diam_fig1_mm": 12.0,
+   "is_stop": false,
+   "label": "S06_G4_front",
+   "patent_symbol": "r6/d6"
+  },
+  {
+   "R_mm": -193.8,
+   "t_mm": 8.235,
+   "glass_catalog_name": "N-LAK8",
+   "glass_engine_key": "N-LaK8",
+   "nd": 1.713003,
+   "vd": 53.832,
+   "sellmeier": {
+    "B1": 1.33183167,
+    "B2": 0.546623206,
+    "B3": 1.19084015,
+    "C1": 0.00620023871,
+    "C2": 0.0216465439,
+    "C3": 82.5827736
+   },
+   "patent_nd": 1.713,
+   "patent_vd": 53.9,
+   "semi_diam_mm": 16.4,
+   "semi_diam_fig1_mm": 16.4,
+   "is_stop": false,
+   "label": "S07_G4G5_cem",
+   "patent_symbol": "r7/d7"
+  },
+  {
+   "R_mm": -22.675,
+   "t_mm": 0.195,
+   "glass_catalog_name": "AIR",
+   "glass_engine_key": "AIR",
+   "nd": 1.0,
+   "vd": 0.0,
+   "sellmeier": {
+    "B1": 0.0,
+    "B2": 0.0,
+    "B3": 0.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3": 0.0
+   },
+   "patent_nd": 1.0,
+   "patent_vd": 0.0,
+   "semi_diam_mm": 17.2,
+   "semi_diam_fig1_mm": 16.4,
+   "is_stop": false,
+   "label": "S08_G5_rear",
+   "patent_symbol": "r8/d8"
+  },
+  {
+   "R_mm": -116.28,
+   "t_mm": 4.165,
+   "glass_catalog_name": "N-LAK12",
+   "glass_engine_key": "N-LaK12",
+   "nd": 1.6779,
+   "vd": 55.2,
+   "sellmeier": {
+    "B1": 1.17365704,
+    "B2": 0.588992398,
+    "B3": 0.978014394,
+    "C1": 0.00577031797,
+    "C2": 0.0200401678,
+    "C3": 95.4873482
+   },
+   "patent_nd": 1.6779,
+   "patent_vd": 55.5,
+   "semi_diam_mm": 17.3,
+   "semi_diam_fig1_mm": 16.7,
+   "is_stop": false,
+   "label": "S09_G6_front",
+   "patent_symbol": "r9/d9"
+  },
+  {
+   "R_mm": -31.785,
+   "t_mm": 0.095,
+   "glass_catalog_name": "AIR",
+   "glass_engine_key": "AIR",
+   "nd": 1.0,
+   "vd": 0.0,
+   "sellmeier": {
+    "B1": 0.0,
+    "B2": 0.0,
+    "B3": 0.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3": 0.0
+   },
+   "patent_nd": 1.0,
+   "patent_vd": 0.0,
+   "semi_diam_mm": 17.3,
+   "semi_diam_fig1_mm": 16.7,
+   "is_stop": false,
+   "label": "S10_G6_rear",
+   "patent_symbol": "r10/d10"
+  },
+  {
+   "R_mm": 77.52,
+   "t_mm": 3.1,
+   "glass_catalog_name": "N-LAK8",
+   "glass_engine_key": "N-LaK8",
+   "nd": 1.713003,
+   "vd": 53.832,
+   "sellmeier": {
+    "B1": 1.33183167,
+    "B2": 0.546623206,
+    "B3": 1.19084015,
+    "C1": 0.00620023871,
+    "C2": 0.0216465439,
+    "C3": 82.5827736
+   },
+   "patent_nd": 1.713,
+   "patent_vd": 53.9,
+   "semi_diam_mm": 19.3,
+   "semi_diam_fig1_mm": 19.3,
+   "is_stop": false,
+   "label": "S11_G7_front",
+   "patent_symbol": "r11/d11"
+  },
+  {
+   "R_mm": -843.87,
+   "t_mm": 37.445,
+   "glass_catalog_name": "AIR",
+   "glass_engine_key": "AIR",
+   "nd": 1.0,
+   "vd": 0.0,
+   "sellmeier": {
+    "B1": 0.0,
+    "B2": 0.0,
+    "B3": 0.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3": 0.0
+   },
+   "patent_nd": 1.0,
+   "patent_vd": 0.0,
+   "semi_diam_mm": 19.3,
+   "semi_diam_fig1_mm": 19.3,
+   "is_stop": false,
+   "label": "S12_G7_rear",
+   "patent_symbol": "r12/S"
+  }
+ ],
+ "rayoptics": {
+  "versions": "rayoptics 0.9.12, opticalglass 2.0.3",
+  "script": "verify_rayoptics.py",
+  "first_order": {
+   "patent": {
+    "efl": 50.0116,
+    "bfl": 37.4972,
+    "enp_dist": 25.0981,
+    "enp_r": 17.8613,
+    "exp_dist": -71.2707,
+    "exp_r": 38.8457,
+    "fno_json_stop": 1.4008
+   },
+   "catalogue": {
+    "efl": 49.9994,
+    "bfl": 37.4452,
+    "enp_dist": 25.1021,
+    "enp_r": 17.8569,
+    "exp_dist": -71.2736,
+    "exp_r": 38.8281,
+    "fno_json_stop": 1.4
+   }
+  },
+  "error_pct_vs_stated": {
+   "patent": {
+    "efl": 0.023,
+    "bfl": -0.007,
+    "f_number": 0.054
+   },
+   "catalogue": {
+    "efl": -0.001,
+    "bfl": -0.146,
+    "f_number": 0.003
+   }
+  },
+  "stop_z_fit_f": [
+   0.4523,
+   0.4482,
+   0.4491
+  ],
+  "fig2_check": {
+   "distortion_pct_16_23": [
+    -1.048,
+    -2.089
+   ]
+  },
+  "clear_aperture": {
+   "on_axis_rim_ray_mm": [
+    18.63,
+    18.03,
+    16.9,
+    15.54,
+    12.32,
+    12.29,
+    11.95,
+    15.53,
+    16.38,
+    17.13,
+    17.18,
+    15.69,
+    15.4
+   ],
+   "geometric_transmission": {
+    "0deg": 1.0,
+    "8deg": 0.875,
+    "16deg": 0.633,
+    "23deg": 0.355
+   },
+   "stop_radius_sine_F1.4_mm": 11.81
+  }
+ }
+}
