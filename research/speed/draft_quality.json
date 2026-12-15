@@ -1,5 +1,15 @@
 {
  "candidates": {
+  "shipped_draft": {
+   "rays_per_pair": 15000.0,
+   "rpp_cap": 6.0,
+   "n1": 32,
+   "n2": 48,
+   "n_norm": 65536,
+   "smooth_rpp": 32.0,
+   "ringing": false,
+   "smooth_binned": true
+  },
   "draft_d": {
    "rays_per_pair": 20000.0,
    "rpp_cap": 8.0,
@@ -219,6 +229,34 @@
    "tier": "draft_e",
    "ghost_s": 1.62,
    "flip_vs_final": 0.09403933584690094
+  },
+  {
+   "plate": "day",
+   "coating": "multi",
+   "tier": "shipped_draft",
+   "ghost_s": 1.1,
+   "flip_vs_final": 0.006805158220231533
+  },
+  {
+   "plate": "day",
+   "coating": "none",
+   "tier": "shipped_draft",
+   "ghost_s": 1.16,
+   "flip_vs_final": 0.08558622002601624
+  },
+  {
+   "plate": "sunset",
+   "coating": "multi",
+   "tier": "shipped_draft",
+   "ghost_s": 1.14,
+   "flip_vs_final": 0.012091091834008694
+  },
+  {
+   "plate": "sunset",
+   "coating": "none",
+   "tier": "shipped_draft",
+   "ghost_s": 1.41,
+   "flip_vs_final": 0.09558011591434479
   }
  ]
 }

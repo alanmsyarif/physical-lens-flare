@@ -63,39 +63,52 @@ would change the picture.
    arithmetic and no fastmath. It matches NumPy bit for bit (checked for straight, curved and round blades) and is 16×
    faster: 0.05 s instead of 0.85 s.
 
+6. **Relative illumination as one batched trace** (`ghost_renderer.primary_power_batch`). The 627 field nodes ×
+   5 wavelengths are traced in a few large launches instead of 3,135 small ones, each node keeping its own window, R2
+   points and growth rounds. It agrees with the per-node version to 1.4e-14 relative, not bit for bit: fastmath reorders
+   one division. The kernel time went from 1.2 s to 0.16 s for 81 nodes. For the whole map the rays themselves are now the
+   cost: 2.6 s → 1.7 s.
+7. **Draft-only shortcuts**, which never affect Render Flare or Animation:
+   - the live view uses a 17×10 vignetting-map node grid instead of 33×19: at most 0.22 % different (mean 0.04 %), and
+     0.6 s instead of 2 s;
+   - ghosts are blurred per sigma bin (bins 25 % apart) instead of one filter per ghost: 0.9 s → about 0.1 s.
+8. **The PSF and veil depend only on the lens geometry, dust and VGI**, not on coating, so a coating change no longer
+   recomputes them.
+
+Shipped draft (`draft_quality.json`, `shipped_draft`), FLIP against Final: day multicoat 0.0068, sunset multicoat 0.0121,
+day uncoated 0.086, sunset uncoated 0.096. Ghost time 1.1–1.4 s per light.
+
 ## Result (`live_update.py`; `live_update_live.json`, `live_update_full.json`)
 
 These are the sunset plate's settings changed one at a time, in this order, after Render Flare.
 - **Live** is the add-on's live update: a ≤ 960 px proxy at Draft quality.
-- **Full** is Render Flare at full size with Preview quality.
+- **Full** is Render Flare at full size with Preview quality (measured before items 6–8; slower than it is now).
 
 | change | live, 960×540 render | live, 1920×1080 render | full, 1920×1080 |
 |---|---|---|---|
-| first flare after the render (cold) | 8.2 s | 7.6 s | 18.6 s |
-| flare intensity | **0.28 s** | **0.42 s** | 1.3 s |
-| veiling glare | **0.36 s** | **0.45 s** | 1.6 s |
-| lens vignetting | **0.27 s** | **0.26 s** | 1.1 s |
-| sensor noise / ISO | **0.37 s** | **0.38 s** | 1.3 s |
-| dust | 1.1 s | 1.05 s | 4.0 s |
-| lens look, first time | 6.8 s | 6.1 s | 15.7 s |
-| f-stop, first time | 8.0 s | 9.2 s | 20.2 s |
-| back to a look / f-stop already seen | **0.46–1.0 s** | **0.65–1.2 s** | 1.8–4.0 s |
+| first flare after the render (cold) | 5.7 s | 5.5 s | 18.6 s |
+| flare intensity | **0.24 s** | **0.31 s** | 1.3 s |
+| veiling glare | **0.33 s** | **0.38 s** | 1.6 s |
+| lens vignetting | **0.19 s** | **0.28 s** | 1.1 s |
+| sensor noise / ISO | **0.25 s** | **0.41 s** | 1.3 s |
+| dust | **0.86 s** | **0.93 s** | 4.0 s |
+| lens look, first time | 3.1 s | 3.8 s | 15.7 s |
+| f-stop, first time | 6.6 s | 6.6 s | 20.2 s |
+| back to a look / f-stop already seen | **0.31–0.35 s** | **0.37–0.43 s** | 1.8–4.0 s |
 
 **Against the goal (Preview under 1 s on 4 cores):**
-- **Met** for the artistic and sensor controls, and for going back to any look or f-stop already used, at any render size.
-- **Dust is at about 1 s.**
-- **Not met** the first time a look or f-stop is used: 6–9 s live. That time is split between:
-  - relative illumination (2.6 s): 627 small ray-trace calls, each dominated by thread start-up;
-  - the diffraction pattern (about 2 s);
-  - draft ghosts (1–1.6 s per light).
+- **Met** for the artistic and sensor controls, dust, and going back to any look or f-stop already used, at any render size.
+- **Not met** the first time a lens look is used (3–4 s) or an f-stop (6.6 s). An f-stop change needs a new diffraction
+  pattern (a 4096² FFT of the pupil plus a summed-area table, about 2 s), a new vignetting map, and new ghosts.
 
   Blender's interface is blocked while this runs.
 
 ## Not done, in order of payoff
 
-1. **Relative illumination as one batched trace** instead of 627 calls. Estimated 2.6 s → under 0.5 s. A mirror-symmetry
-   shortcut is not exact with a 9-blade iris, so it was not used.
-2. **Run the re-trace off Blender's main thread.** The interface would stay responsive during a look change; the kernels
-   would need `nogil`.
-3. **Disk cache for lens products**, so a look or f-stop that was used once is fast in later Blender sessions too.
-4. **A batched ghost planner.** It plans 136 paths one at a time, and 1.4 s of its time goes to paths that end up skipped.
+1. **Run the re-trace off Blender's main thread.** The interface would stay responsive during a look or f-stop change; the
+   kernels would need `nogil`.
+2. **Disk cache for lens products**, so a look or f-stop that was used once is fast in later Blender sessions too.
+3. **A smaller pupil FFT for the draft diffraction pattern** (2048² instead of 4096²). It needs a FLIP check on the
+   sunstar.
+4. **A batched ghost planner.** It plans 136 paths one at a time, and 1.4 s of its time (Preview) goes to paths that end up
+   skipped.

@@ -31,6 +31,8 @@ CANDIDATES = {
     "draft_c": dict(PREVIEW, n1=40, n2=64, rays_per_pair=2.0e4, rpp_cap=8.0),
     "draft_d": dict(PREVIEW, n1=40, n2=64, rays_per_pair=2.0e4, rpp_cap=8.0, ringing=False),
     "draft_e": dict(PREVIEW, n1=32, n2=48, rays_per_pair=1.5e4, rpp_cap=6.0, ringing=False),
+    # what ships as quality="draft": draft_e + sigma-binned smoothing; the pipeline also uses the coarse RI grid
+    "shipped_draft": dict(gr._QUALITY["draft"]),
 }
 if len(sys.argv) > 1:                                   # e.g. draft_d draft_e: only these (plus nothing else)
     CANDIDATES = {k: CANDIDATES[k] for k in sys.argv[1:]}

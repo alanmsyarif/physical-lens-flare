@@ -97,12 +97,16 @@ def coverage_warning(camera: CameraModel, lens_json=DEFAULT_LENS) -> str | None:
     return None
 
 
-def _relative_illumination_clamped(lens, width, height, f_number, cov):
+RI_NODES = (33, 19)              # relative-illumination field nodes; draft (live updates) uses RI_NODES_DRAFT: <= 0.22 %
+RI_NODES_DRAFT = (17, 10)        # different (research/speed/REPORT.md)
+
+
+def _relative_illumination_clamped(lens, width, height, f_number, cov, n_nodes=RI_NODES):
     """relative_illumination over the whole frame. Where the frame reaches past the covered image height the lens model
     has no rays: there the map uses the lens's radial profile (rotationally symmetric optics) held at the covered radius."""
     hw, hh = 0.5 * lens.sensor_width_mm, 0.5 * lens.sensor_height_mm
     if math.hypot(hw, hh) <= 0.999 * cov:
-        return oe.relative_illumination(lens, width, height, f_number)
+        return oe.relative_illumination(lens, width, height, f_number, n_nodes=n_nodes)
     strip = lens.copy()
     r_max = 0.999 * cov
     strip.sensor_width_mm, strip.sensor_height_mm = 2 * r_max, 1e-3
@@ -138,14 +142,14 @@ def _diffraction_cached(geometry: LensSpec, f_number: float, width: int, height:
 
 
 @lru_cache(maxsize=4)
-def _optics_cached(optics: LensSpec, f_number: float, width: int, height: int, sensor_w: float, sensor_h: float):
+def _optics_cached(optics: LensSpec, f_number: float, width: int, height: int, sensor_w: float, sensor_h: float,
+                   draft: bool = False):
     t0 = time.perf_counter()
     lens = _sized_lens(optics, f_number, sensor_w, sensor_h)
     efl = lens.efl_mm
-    geometry = LensSpec(json_path=optics.json_path, front_filter=optics.front_filter)
-    dk, dctx = _diffraction_cached(geometry, f_number, width, height, sensor_w, sensor_h)
+    dk, dctx = _diffraction_cached(_geometry_only(optics), f_number, width, height, sensor_w, sensor_h)
     cov = oe.coverage_radius_mm(lens)
-    ri = _relative_illumination_clamped(lens, width, height, f_number, cov)
+    ri = _relative_illumination_clamped(lens, width, height, f_number, cov, RI_NODES_DRAFT if draft else RI_NODES)
     lca = oe.lateral_color_map(lens)
     return dict(lens=lens, efl=efl, dk=dk, dctx=dctx, ri=ri, lca=lca, cov=cov, seconds=time.perf_counter() - t0)
 
@@ -155,41 +159,52 @@ def _optics_only(spec: LensSpec) -> LensSpec:
                     sensor_reflectance=spec.sensor_reflectance)
 
 
+def _geometry_only(spec: LensSpec) -> LensSpec:
+    """What the iris and pupil depend on: the lens prescription and a filter in front, not the coatings."""
+    return LensSpec(json_path=spec.json_path, front_filter=spec.front_filter)
+
+
 def _psf_only(spec: LensSpec) -> LensSpec:
-    """The fields the PSF depends on (the veil's VGI left at its default)."""
-    return LensSpec(json_path=spec.json_path, coating=spec.coating, front_filter=spec.front_filter,
-                    sensor_reflectance=spec.sensor_reflectance, dust_level=spec.dust_level, roughness_nm=spec.roughness_nm)
+    """What the PSF depends on: the diffraction pattern (geometry) plus dust and roughness scatter."""
+    return LensSpec(json_path=spec.json_path, front_filter=spec.front_filter, dust_level=spec.dust_level,
+                    roughness_nm=spec.roughness_nm)
+
+
+def _veil_only(spec: LensSpec) -> LensSpec:
+    return LensSpec(json_path=spec.json_path, front_filter=spec.front_filter, dust_level=spec.dust_level,
+                    roughness_nm=spec.roughness_nm, vgi_pct=spec.vgi_pct)
 
 
 @lru_cache(maxsize=2)
 def _psf_cached(spec: LensSpec, f_number, width, height, sensor_w, sensor_h):
-    o = _optics_cached(_optics_only(spec), f_number, width, height, sensor_w, sensor_h)
+    dk, dctx = _diffraction_cached(_geometry_only(spec), f_number, width, height, sensor_w, sensor_h)
     t0 = time.perf_counter()
-    return de.add_scatter(o["dk"], o["dctx"], spec.dust_level, spec.roughness_nm), time.perf_counter() - t0
+    return de.add_scatter(dk, dctx, spec.dust_level, spec.roughness_nm), time.perf_counter() - t0
 
 
 @lru_cache(maxsize=2)
 def _veil_cached(spec: LensSpec, f_number, width, height, sensor_w, sensor_h):
-    o = _optics_cached(_optics_only(spec), f_number, width, height, sensor_w, sensor_h)
+    _, dctx = _diffraction_cached(_geometry_only(spec), f_number, width, height, sensor_w, sensor_h)
     psf, _ = _psf_cached(_psf_only(spec), f_number, width, height, sensor_w, sensor_h)
     t0 = time.perf_counter()
-    return de.veiling_psf(width, sensor_w / width, efl_mm=o["efl"], height_px=height, psf=psf,
+    return de.veiling_psf(width, sensor_w / width, efl_mm=dctx["efl_mm"], height_px=height, psf=psf,
                           vgi_pct=spec.vgi_pct), time.perf_counter() - t0
 
 
-def _products_cached(spec: LensSpec, f_number: float, width: int, height: int, sensor_w: float, sensor_h: float):
+def _products_cached(spec: LensSpec, f_number: float, width: int, height: int, sensor_w: float, sensor_h: float,
+                     draft: bool = False):
     args = (f_number, width, height, sensor_w, sensor_h)
-    o = _optics_cached(_optics_only(spec), *args)
+    o = _optics_cached(_optics_only(spec), *args, draft)
     psf, t_psf = _psf_cached(_psf_only(spec), *args)
-    veil, t_veil = _veil_cached(spec, *args)
+    veil, t_veil = _veil_cached(_veil_only(spec), *args)
     return LensProducts(o["lens"], o["efl"], psf, veil, o["ri"], o["lca"], sensor_w, o["seconds"] + t_psf + t_veil,
                         o["cov"])
 
 
-def lens_products(camera: CameraModel, f_number: float, lens_json=DEFAULT_LENS) -> LensProducts:
+def lens_products(camera: CameraModel, f_number: float, lens_json=DEFAULT_LENS, draft: bool = False) -> LensProducts:
     """Per-(lens, f-number, frame size) products: lens, PSF, veil, relative illumination, lateral colour. Cached."""
     w, h = virtual_sensor(camera)
-    return _products_cached(as_spec(lens_json), float(f_number), camera.width, camera.height, float(w), float(h))
+    return _products_cached(as_spec(lens_json), float(f_number), camera.width, camera.height, float(w), float(h), draft)
 
 
 MAX_SUPERSAMPLE = 8
@@ -201,7 +216,11 @@ def supersample_factor(camera: CameraModel, f_number: float, lens_json=DEFAULT_L
     needs its near zone >= 8 px). 1 for the hero frames; small previews at wide apertures need 2-4."""
     for k in range(1, MAX_SUPERSAMPLE + 1):
         try:
-            lens_products(_scaled_camera(camera, k), f_number, lens_json)
+            c = _scaled_camera(camera, k)                 # only the diffraction pattern can be too coarse
+            w, h = virtual_sensor(c)
+            spec = as_spec(lens_json)
+            _diffraction_cached(_geometry_only(spec), float(f_number),
+                                c.width, c.height, float(w), float(h))
             return k
         except ValueError as e:
             if "too coarse" not in str(e):
@@ -284,7 +303,7 @@ def _render_flare(hdr_rgb, sources, camera, f_number, *, quality, iso, seed, noi
     hdr = np.asarray(hdr_rgb)
     if hdr.shape[:2] != (camera.height, camera.width):
         raise ValueError(f"render is {hdr.shape[1]}x{hdr.shape[0]}, camera is {camera.width}x{camera.height}")
-    P = products or lens_products(camera, f_number, lens_json)
+    P = products or lens_products(camera, f_number, lens_json, draft=quality == "draft")
     plate = add_to_plate(hdr, sources) if any(s.plate_add is not None for s in sources) else hdr[..., :3]
     median = max(float(np.median(plate[..., :3].mean(-1))), 1e-12)
     chain_sources, recs = [], []

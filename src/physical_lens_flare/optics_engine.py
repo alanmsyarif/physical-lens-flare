@@ -939,10 +939,11 @@ def relative_illumination(lens: LensSystem, width: int, height: int, f_number: f
     lam_set = np.array([440.0, 500.0, 550.0, 600.0, 650.0])
     v = photopic_v(lam_set)
     v = v / v.sum()
-    for j, y in enumerate(ys):
-        for i, x in enumerate(xs):
-            d = source_dir_from_image_xy(lens, x, y)
-            p_nodes[j, i] = float(np.dot(v, gr.primary_power(lens, d, lam_set, n_rays=rays_per_node)))
+    dirs = np.array([source_dir_from_image_xy(lens, x, y) for y in ys for x in xs])
+    pw = gr.primary_power_batch(lens, dirs, lam_set, n_rays=rays_per_node)          # one batched trace for all nodes
+    for j in range(len(ys)):
+        for i in range(len(xs)):
+            p_nodes[j, i] = float(np.dot(v, pw[j * len(xs) + i]))
     ri_nodes = np.cos(th) * p_nodes / jac
     ri_nodes /= ri_nodes[n_nodes[1] // 2, n_nodes[0] // 2]
     from scipy.ndimage import map_coordinates

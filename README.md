@@ -50,11 +50,12 @@ CPU cores, sunset scene, 1080p render (`research/speed/REPORT.md`):
 
 | you change | it takes |
 |---|---|
-| Flare intensity, Veiling glare, Lens vignetting, Sensor noise / ISO | 0.3-0.5 s |
-| Dust | about 1 s |
-| Lens look or f-stop you used before | 0.5-1.2 s |
-| Lens look or f-stop for the first time | 6-9 s (Blender waits) |
-| First flare after a render | about 8 s (full size at Preview: about 19 s) |
+| Flare intensity, Veiling glare, Lens vignetting, Sensor noise / ISO | 0.2-0.4 s |
+| Dust | under 1 s |
+| Lens look or f-stop you used before | under 0.5 s |
+| Lens look for the first time | 3-4 s (Blender waits) |
+| f-stop for the first time | about 6.5 s (Blender waits) |
+| First flare after a render | about 5.5 s |
 
 The extension bundles scipy and numba (Blender ships numpy). The first render after installing also compiles the ghost
 tracer once, which adds time.
