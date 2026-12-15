@@ -39,3 +39,14 @@ def _check(res, gold):
 def test_render_cinematic_matches_golden(results, gold):
     assert set(results) == set(gold)
     _check(results, gold)
+
+
+def test_lamp_path_matches_sundisc_golden(gold):
+    """Sun given as a lamp + occlusion callback (disc inserted by the engine) == sun rendered into the plate."""
+    res = harness.run_lamp_path()
+    assert set(res) == set(gold)
+    report = harness.compare(res, gold)
+    for k, r in report.items():
+        assert r["max_rel_px"] <= MAX_REL_PX, (k, r)
+        assert r["sum_rel"] <= MOMENT_REL, (k, r)
+        assert r["sq_rel"] <= MOMENT_REL, (k, r)

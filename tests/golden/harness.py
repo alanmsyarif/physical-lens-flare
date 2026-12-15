@@ -146,6 +146,29 @@ def run_render_cinematic():
     return out
 
 
+def run_lamp_path():
+    """The same frames through the scene-light path: plates WITHOUT the sun disc, the sun given as a lamp (direction,
+    irradiance, 0.53 deg) and the post as an occlusion callback; the pipeline must insert the disc and reproduce the golden."""
+    from physical_lens_flare import pipeline, sources
+
+    cam = sources.CameraModel(W, H, FOCAL_MM, SENSOR_MM[0])
+    base = sky_plate()
+    out = {}
+    for label, iso, seed, noise, only in (("preview_nonoise", 100.0, 0, False, None),
+                                          ("preview_noise_iso400", 400.0, 3, True, "open")):
+        for name, d, occ in FRAMES:
+            if only and name != only:
+                continue
+            vis = None
+            if occ == "half":
+                cx = sun_px(d)[0]
+                vis = lambda dirs, cx=cx: (W / 2 + cam.f_px * dirs[:, 0] / -dirs[:, 2] < cx).astype(float)  # noqa: E731
+            src = sources.sun_source(cam, d, SUN_IRR, math.radians(SUN_DIAM_DEG), visibility=vis, limb_u=LIMB_U)
+            img, _ = pipeline.render_flare(base, [src], cam, F_NUMBER, quality="preview", iso=iso, seed=seed, noise=noise)
+            out[f"{label}/{name}"] = img
+    return out
+
+
 def write_golden(res):
     """float16 images (diagnostics, per-pixel tolerance) + exact float64 moments of the float32 images (tight check)."""
     blob = {}
