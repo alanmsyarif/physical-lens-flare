@@ -154,3 +154,24 @@ def test_addon_presets_custom_switch_and_render(addon):
     a = np.empty(W * H * 4, np.float32)
     img.pixels.foreach_get(a)
     assert tuple(img.size) == (W, H) and np.isfinite(a).all() and a.max() > 1.0
+
+
+def test_addon_live_update_reuses_the_render(addon, monkeypatch):
+    """After Render Flare, a control change re-flares the kept plate (no new Cycles render), on the <= 960 px proxy."""
+    sc = _scene(card=False)
+    s = sc.camera.data.physical_lens_flare
+    bpy.ops.physical_lens_flare.add()
+    assert bpy.ops.physical_lens_flare.render() == {"FINISHED"}
+    renders = []
+    import importlib
+    addon_bs = importlib.import_module(addon.__name__ + ".engine.blender_scene")   # the add-on's own engine copy
+    monkeypatch.setattr(addon_bs, "render_with_sun_passes", lambda *a, **k: renders.append(1))
+    s.intensity = 2.5                                    # schedules the live update (timers need Blender's event loop)
+    addon._live_tick()                                   # what the timer runs
+    info = addon._LAST["info"]
+    assert not renders and info["ghost_gain"] == 2.5 and info["quality"] == "draft"
+    assert info["live_size"] == (W, H) and info["flare_s"] < 5.0
+    sc.frame_set(sc.frame_current + 1)                   # another frame: the plate is stale, nothing happens
+    addon._LAST["info"] = None
+    addon._live_tick()
+    assert addon._LAST["info"] is None

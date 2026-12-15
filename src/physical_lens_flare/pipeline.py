@@ -26,6 +26,40 @@ from .lenses import DEFAULT_LENS, LensSpec, as_spec
 from .sources import CameraModel, FlareSource, add_to_plate
 NOMINAL_FOCAL_MM = 50.0          # the patent example scaled to 50 mm (EFL 49.9994 mm, research/lens/REPORT.md)
 DIM_GHOST_REL = 0.01             # warn when a source's brightest ghost pixel is below 1 % of the frame's median brightness
+GHOST_CACHE_MB = 256             # traced ghost layers kept in memory (a 1920x1080 layer is 25 MB)
+
+
+class _GhostCache:
+    """Ghost layers by everything they depend on: the lens optics (coating, filter, sensor stack; not dust, roughness or
+    veil), f-stop, light direction, frame and sensor size, quality and seed. Intensity, veiling glare, vignetting, noise
+    and ISO act later in the chain, so changing them re-uses the traced layers. Least recently used out first."""
+
+    def __init__(self, max_bytes):
+        self.max_bytes, self.items, self.hits, self.misses = max_bytes, {}, 0, 0
+
+    @staticmethod
+    def key(spec, f_number, d_cam, camera, sensor_wh, quality, seed):
+        return (spec.json_path, spec.coating, spec.front_filter, spec.sensor_reflectance, round(float(f_number), 6),
+                tuple(round(float(v), 12) for v in d_cam), camera.width, camera.height,
+                tuple(round(float(v), 9) for v in sensor_wh), quality, seed)
+
+    def get(self, key, make):
+        if key in self.items:
+            self.hits += 1
+            self.items[key] = self.items.pop(key)            # most recent last
+            return self.items[key]
+        self.misses += 1
+        val = make()
+        self.items[key] = val
+        while len(self.items) > 1 and sum(v[0].nbytes for v in self.items.values()) > self.max_bytes:
+            self.items.pop(next(iter(self.items)))
+        return val
+
+    def clear(self):
+        self.items.clear()
+
+
+GHOST_CACHE = _GhostCache(GHOST_CACHE_MB * 2 ** 20)
 
 
 @dataclass
@@ -82,23 +116,74 @@ def _relative_illumination_clamped(lens, width, height, f_number, cov):
     return np.interp(r, r_prof[order], prof[order]).astype(np.float32)
 
 
-@lru_cache(maxsize=8)
-def _products_cached(spec: LensSpec, f_number: float, width: int, height: int, sensor_w: float, sensor_h: float):
-    t0 = time.perf_counter()
+# Three cache levels, so a control only recomputes what depends on it (1920x1080: each kernel is ~100 MB, hence the small
+# sizes): the optics (lens, relative illumination, lateral colour, diffraction pattern) by coating / filter / f-stop /
+# frame; the PSF adds dust and roughness scatter to that; the veil adds the veiling glare index to the PSF.
+def _sized_lens(spec: LensSpec, f_number, sensor_w, sensor_h):
     lens = spec.build(f_number)
     k = sensor_w / lens.sensor_width_mm
     if abs(k - 1.0) > 1e-12 or abs(sensor_h - lens.sensor_height_mm) > 1e-12:
         lens.die_half_mm = (lens.die_half_mm[0] * k, lens.die_half_mm[1] * k)
         lens.sensor_width_mm, lens.sensor_height_mm = sensor_w, sensor_h
-    pitch = sensor_w / width
+    return lens
+
+
+@lru_cache(maxsize=2)
+def _diffraction_cached(geometry: LensSpec, f_number: float, width: int, height: int, sensor_w: float, sensor_h: float):
+    """The aperture's diffraction pattern: iris shape and pupil only, so the same for every coating."""
+    lens = _sized_lens(geometry, f_number, sensor_w, sensor_h)
     sdf, efl = de.lens_iris(lens, f_number)
-    psf = de.spectral_psf(width, pitch, f_number, efl_mm=efl, iris_sdf=sdf, height_px=height, dust=spec.dust_level,
-                          roughness_nm_rms=spec.roughness_nm)
-    veil = de.veiling_psf(width, pitch, efl_mm=efl, height_px=height, psf=psf, vgi_pct=spec.vgi_pct)
+    dk, dctx = de.diffraction_kernel(width, sensor_w / width, f_number, efl_mm=efl, iris_sdf=sdf, height_px=height)
+    return dk, dctx
+
+
+@lru_cache(maxsize=4)
+def _optics_cached(optics: LensSpec, f_number: float, width: int, height: int, sensor_w: float, sensor_h: float):
+    t0 = time.perf_counter()
+    lens = _sized_lens(optics, f_number, sensor_w, sensor_h)
+    efl = lens.efl_mm
+    geometry = LensSpec(json_path=optics.json_path, front_filter=optics.front_filter)
+    dk, dctx = _diffraction_cached(geometry, f_number, width, height, sensor_w, sensor_h)
     cov = oe.coverage_radius_mm(lens)
     ri = _relative_illumination_clamped(lens, width, height, f_number, cov)
     lca = oe.lateral_color_map(lens)
-    return LensProducts(lens, efl, psf, veil, ri, lca, sensor_w, time.perf_counter() - t0, cov)
+    return dict(lens=lens, efl=efl, dk=dk, dctx=dctx, ri=ri, lca=lca, cov=cov, seconds=time.perf_counter() - t0)
+
+
+def _optics_only(spec: LensSpec) -> LensSpec:
+    return LensSpec(json_path=spec.json_path, coating=spec.coating, front_filter=spec.front_filter,
+                    sensor_reflectance=spec.sensor_reflectance)
+
+
+def _psf_only(spec: LensSpec) -> LensSpec:
+    """The fields the PSF depends on (the veil's VGI left at its default)."""
+    return LensSpec(json_path=spec.json_path, coating=spec.coating, front_filter=spec.front_filter,
+                    sensor_reflectance=spec.sensor_reflectance, dust_level=spec.dust_level, roughness_nm=spec.roughness_nm)
+
+
+@lru_cache(maxsize=2)
+def _psf_cached(spec: LensSpec, f_number, width, height, sensor_w, sensor_h):
+    o = _optics_cached(_optics_only(spec), f_number, width, height, sensor_w, sensor_h)
+    t0 = time.perf_counter()
+    return de.add_scatter(o["dk"], o["dctx"], spec.dust_level, spec.roughness_nm), time.perf_counter() - t0
+
+
+@lru_cache(maxsize=2)
+def _veil_cached(spec: LensSpec, f_number, width, height, sensor_w, sensor_h):
+    o = _optics_cached(_optics_only(spec), f_number, width, height, sensor_w, sensor_h)
+    psf, _ = _psf_cached(_psf_only(spec), f_number, width, height, sensor_w, sensor_h)
+    t0 = time.perf_counter()
+    return de.veiling_psf(width, sensor_w / width, efl_mm=o["efl"], height_px=height, psf=psf,
+                          vgi_pct=spec.vgi_pct), time.perf_counter() - t0
+
+
+def _products_cached(spec: LensSpec, f_number: float, width: int, height: int, sensor_w: float, sensor_h: float):
+    args = (f_number, width, height, sensor_w, sensor_h)
+    o = _optics_cached(_optics_only(spec), *args)
+    psf, t_psf = _psf_cached(_psf_only(spec), *args)
+    veil, t_veil = _veil_cached(spec, *args)
+    return LensProducts(o["lens"], o["efl"], psf, veil, o["ri"], o["lca"], sensor_w, o["seconds"] + t_psf + t_veil,
+                        o["cov"])
 
 
 def lens_products(camera: CameraModel, f_number: float, lens_json=DEFAULT_LENS) -> LensProducts:
@@ -126,6 +211,29 @@ def supersample_factor(camera: CameraModel, f_number: float, lens_json=DEFAULT_L
 
 def _scaled_camera(camera: CameraModel, k: int) -> CameraModel:
     return camera if k == 1 else CameraModel(camera.width * k, camera.height * k, camera.focal_mm, camera.sensor_width_mm)
+
+
+PROXY_MAX_WIDTH = 960
+
+
+def proxy(hdr_rgb, sources, camera: CameraModel, max_width=PROXY_MAX_WIDTH):
+    """A smaller copy of a render for live preview: (hdr, sources, camera, k), binned k x k, k the smallest integer that
+    divides both frame sides and brings the width to <= max_width (k = 1: the frame as it is). The sources' in-focus
+    discs are added before binning, so energy and positions carry over exactly; field of view and light directions are
+    unchanged."""
+    H, W = camera.height, camera.width
+    k = next((k for k in range(2, 65) if W % k == 0 and H % k == 0 and W // k <= max_width), 1) if W > max_width else 1
+    if k == 1:
+        return hdr_rgb, sources, camera, 1
+    from dataclasses import replace
+    plate = add_to_plate(np.asarray(hdr_rgb)[..., :3], sources)
+    plate = plate.reshape(H // k, k, W // k, k, 3).mean((1, 3), dtype=np.float64).astype(np.float32)
+    cam = replace(camera, width=W // k, height=H // k)
+    srcs = [replace(s, plate_add=None, warnings=list(s.warnings),
+                    xy_px=None if s.xy_px is None else (s.xy_px[0] / k, s.xy_px[1] / k),
+                    E_src_rgb=np.asarray(s.E_src_rgb) / (k * k),
+                    E_src_unoccluded_rgb=np.asarray(s.E_src_unoccluded_rgb) / (k * k)) for s in sources]
+    return plate, srcs, cam, k
 
 
 def _scaled_source(s: FlareSource, k: int) -> FlareSource:
@@ -184,8 +292,9 @@ def _render_flare(hdr_rgb, sources, camera, f_number, *, quality, iso, seed, noi
         rec = s.summary()
         t1 = time.perf_counter()
         if s.casts_flare:
-            layer, info = gr.render_ghost_layer(P.lens, s.d_cam, camera.width, camera.height, f_number, quality=quality,
-                                                seed=seed, return_info=True)
+            key = GHOST_CACHE.key(as_spec(lens_json), f_number, s.d_cam, camera, virtual_sensor(camera), quality, seed)
+            layer, info = GHOST_CACHE.get(key, lambda: gr.render_ghost_layer(
+                P.lens, s.d_cam, camera.width, camera.height, f_number, quality=quality, seed=seed, return_info=True))
             chain_sources.append(dict(xy_px=(s.xy_px[0] - 0.5, s.xy_px[1] - 0.5), E_src_rgb=s.E_src_rgb, ghost_layer=layer))
             peak = float((np.asarray(s.E_src_rgb, np.float32) * layer).max())
             rec.update(paths_kept=sum(p["status"] == "kept" for p in info["paths"]),

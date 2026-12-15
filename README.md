@@ -44,8 +44,20 @@ Everything under **Advanced** is physical: f-stop (from the camera's depth of fi
 lens vignetting and sensor noise. These were chosen because they visibly change the picture; settings that measurably do
 not (surface roughness, light dust) are left out. How that was measured: `research/controls/REPORT.md`.
 
-The extension bundles scipy and numba (Blender ships numpy). The first render after installing compiles the ghost tracer
-and takes longer.
+**Live update.** After Render Flare, change any setting and the flare updates on its own, without rendering the scene
+again. It shows a draft at most 960 px wide; press Render Flare for the full-size image at the chosen quality. Times on 4
+CPU cores, sunset scene, 1080p render (`research/speed/REPORT.md`):
+
+| you change | it takes |
+|---|---|
+| Flare intensity, Veiling glare, Lens vignetting, Sensor noise / ISO | 0.3-0.5 s |
+| Dust | about 1 s |
+| Lens look or f-stop you used before | 0.5-1.2 s |
+| Lens look or f-stop for the first time | 6-9 s (Blender waits) |
+| First flare after a render | about 8 s (full size at Preview: about 19 s) |
+
+The extension bundles scipy and numba (Blender ships numpy). The first render after installing also compiles the ghost
+tracer once, which adds time.
 
 ## Flare your own Blender scene from the command line
 

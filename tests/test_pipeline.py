@@ -61,3 +61,21 @@ def test_vignetting_switch():
     assert i_on["lens_vignetting"] and not i_off["lens_vignetting"]
     assert any("turn lens vignetting off" in w for w in i_on["warnings"])
     assert not any("wider than the lens" in w for w in i_off["warnings"])
+
+
+def test_proxy_matches_the_full_frame_binned():
+    """Live preview on a 2x binned copy: same flare energy and the same picture as the full frame, binned."""
+    cam = S.CameraModel(640, 360, 50, 36)
+    plate = _plate(cam)
+    src = S.sun_source(cam, harness.FRAMES[0][1], harness.SUN_IRR, math.radians(0.53))
+    hdr_p, srcs_p, cam_p, k = pl.proxy(plate, [src], cam, max_width=320)
+    assert k == 2 and (cam_p.width, cam_p.height) == (320, 180) and srcs_p[0].plate_add is None
+    full, _ = pl.render_flare(plate, [src], cam, 5.6, quality="preview", noise=False, exposure=1e-6)
+    small, _ = pl.render_flare(hdr_p, srcs_p, cam_p, 5.6, quality="preview", noise=False, exposure=1e-6)
+    binned = full.reshape(180, 2, 320, 2, 3).mean((1, 3))
+    assert small.sum(dtype=np.float64) == pytest.approx(binned.sum(dtype=np.float64), rel=0.01)
+    ys, xs = np.mgrid[:180, :320]
+    far = np.hypot(xs - srcs_p[0].xy_px[0], ys - srcs_p[0].xy_px[1]) > 20     # away from the sun's core
+    rel = np.abs(small[far] - binned[far]).mean() / binned[far].mean()
+    assert rel < 0.05, rel
+    assert pl.proxy(plate, [src], cam, max_width=960)[3] == 1                # small frames are used as they are

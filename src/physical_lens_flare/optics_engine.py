@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import numba
 import numpy as np
 from scipy.interpolate import PchipInterpolator
 
@@ -252,6 +253,27 @@ IRIS_ROTATION_RAD = math.pi / 2.0      # canonical orientation: one blade edge n
 IRIS_BLADE_RADIUS_MM = 12.29           # fixed physical blade-edge radius = patent wide-open stop radius (set from JSON)
 
 
+_SDF_NUMBA_MIN = 1 << 16
+
+
+@numba.njit(parallel=True, cache=True)                 # no fastmath: bit-identical to the NumPy expression below
+def _iris_sdf_flat(x, y, r, c, sn, kap, a1, a2, a3, out):
+    for i in numba.prange(x.size):
+        px = x[i] / r
+        py = y[i] / r
+        pp = px * px + py * py - 1.0
+        best = -np.inf
+        for k in range(c.size):
+            q = px * c[k] + py * sn[k] - 1.0
+            arg = 1.0 + a1 * q + a2 * pp
+            if arg < 0.0:
+                arg = 0.0
+            sk = (kap * pp + a3 * q) / (1.0 + np.sqrt(arg))
+            if sk > best:
+                best = sk
+        out[i] = best * r
+
+
 def iris_sdf(x, y, r_stop, blades: int = IRIS_BLADES, curvature: float = 0.0, rotation: float = IRIS_ROTATION_RAD):
     """Signed distance to the iris edge (NEGATIVE inside, same unit as x, y, r_stop).
 
@@ -268,6 +290,15 @@ def iris_sdf(x, y, r_stop, blades: int = IRIS_BLADES, curvature: float = 0.0, ro
     if blades < 3:
         return np.hypot(x, y) - r
     kap = float(min(max(curvature, 0.0), 1.0))
+    shape = np.broadcast(x, y).shape
+    if math.prod(shape) >= _SDF_NUMBA_MIN:              # big grids (the PSF's pupil): same arithmetic, in parallel
+        xb, yb = (np.ascontiguousarray(np.broadcast_to(v, shape)).ravel() for v in (x, y))
+        ang = rotation + 2.0 * math.pi * np.arange(blades) / blades
+        c = np.array([math.cos(a) for a in ang])
+        sn = np.array([math.sin(a) for a in ang])
+        out = np.empty(xb.size)
+        _iris_sdf_flat(xb, yb, r, c, sn, kap, 2.0 * kap * (1.0 - kap), kap * kap, 2.0 * (1.0 - kap), out)
+        return out.reshape(shape)
     px, py = x / r, y / r
     pp = px * px + py * py - 1.0
     best = np.full(np.broadcast(px, py).shape, -np.inf)

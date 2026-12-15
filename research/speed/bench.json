@@ -1,0 +1,63 @@
+{
+ "threads": 4,
+ "quality": "preview",
+ "rows": [
+  {
+   "plate": "day",
+   "phase": "cold",
+   "lens_products": 5.455,
+   "ghosts": 8.687,
+   "chain": 0.068,
+   "total": 14.243,
+   "supersample": 1,
+   "size": "480x270"
+  },
+  {
+   "plate": "day",
+   "phase": "warm",
+   "lens_products": 0.0,
+   "chain": 0.049,
+   "total": 0.053,
+   "supersample": 1,
+   "size": "480x270"
+  },
+  {
+   "plate": "sunset",
+   "phase": "cold",
+   "lens_products": 0.0,
+   "ghosts": 8.465,
+   "chain": 0.061,
+   "total": 8.532,
+   "supersample": 1,
+   "size": "480x270"
+  },
+  {
+   "plate": "sunset",
+   "phase": "warm",
+   "lens_products": 0.0,
+   "chain": 0.064,
+   "total": 0.071,
+   "supersample": 1,
+   "size": "480x270"
+  },
+  {
+   "plate": "night",
+   "phase": "cold",
+   "lens_products": 5.671,
+   "ghosts": 15.069,
+   "chain": 0.272,
+   "total": 22.546,
+   "supersample": 2,
+   "size": "480x270"
+  },
+  {
+   "plate": "night",
+   "phase": "warm",
+   "lens_products": 0.0,
+   "chain": 0.159,
+   "total": 0.194,
+   "supersample": 2,
+   "size": "480x270"
+  }
+ ]
+}

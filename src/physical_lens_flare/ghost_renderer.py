@@ -603,7 +603,9 @@ class _Frame:
 # Each ray carries ONE of n_wavelengths: at a few rays per pixel the R3 lattice shows as coloured diagonal hatching on big
 # defocused ghosts (uncoated / single-coated lenses in preview). Hero stays the unsmoothed reference.
 _QUALITY = {"hero": dict(rays_per_pair=1.6e6, rpp_cap=500.0, n1=128, n2=192, n_norm=262144, smooth_rpp=0.0),
-            "preview": dict(rays_per_pair=1.2e5, rpp_cap=40.0, n1=80, n2=128, n_norm=65536, smooth_rpp=32.0)}
+            "preview": dict(rays_per_pair=1.2e5, rpp_cap=40.0, n1=80, n2=128, n_norm=65536, smooth_rpp=32.0),
+            # draft: live updates after a lens-look / f-stop change (research/speed/draft_quality.py)
+            "draft": dict(rays_per_pair=1.5e4, rpp_cap=6.0, n1=32, n2=48, n_norm=65536, smooth_rpp=32.0, ringing=False)}
 SMOOTH_SIGMA_PX = 1.0                       # sigma = SMOOTH_SIGMA_PX * sqrt(smooth_rpp / rpp - 1)
 _R2_CACHE: dict[int, tuple[np.ndarray, np.ndarray]] = {}
 
@@ -764,6 +766,7 @@ def render_paths(lens: oe.LensSystem, d_cam, width: int, height: int, f_number: 
     ``wavelengths_nm`` overrides the default 400-700 nm grid (monochromatic validation runs)."""
     t_start = time.perf_counter()
     q = _QUALITY[quality]
+    ringing = ringing and q.get("ringing", True)
     d = np.asarray(d_cam, float)
     d = d / np.linalg.norm(d)
     if d[2] <= 0:

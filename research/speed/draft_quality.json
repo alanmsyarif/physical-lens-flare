@@ -1,0 +1,224 @@
+{
+ "candidates": {
+  "draft_d": {
+   "rays_per_pair": 20000.0,
+   "rpp_cap": 8.0,
+   "n1": 40,
+   "n2": 64,
+   "n_norm": 65536,
+   "smooth_rpp": 32.0,
+   "ringing": false
+  },
+  "draft_e": {
+   "rays_per_pair": 15000.0,
+   "rpp_cap": 6.0,
+   "n1": 32,
+   "n2": 48,
+   "n_norm": 65536,
+   "smooth_rpp": 32.0,
+   "ringing": false
+  },
+  "preview": {
+   "rays_per_pair": 120000.0,
+   "rpp_cap": 40.0,
+   "n1": 80,
+   "n2": 128,
+   "n_norm": 65536,
+   "smooth_rpp": 32.0
+  },
+  "draft_a": {
+   "rays_per_pair": 60000.0,
+   "rpp_cap": 20.0,
+   "n1": 56,
+   "n2": 96,
+   "n_norm": 65536,
+   "smooth_rpp": 32.0
+  },
+  "draft_b": {
+   "rays_per_pair": 30000.0,
+   "rpp_cap": 12.0,
+   "n1": 48,
+   "n2": 80,
+   "n_norm": 65536,
+   "smooth_rpp": 32.0
+  },
+  "draft_c": {
+   "rays_per_pair": 20000.0,
+   "rpp_cap": 8.0,
+   "n1": 40,
+   "n2": 64,
+   "n_norm": 65536,
+   "smooth_rpp": 32.0
+  }
+ },
+ "rows": [
+  {
+   "plate": "day",
+   "coating": "multi",
+   "tier": "preview",
+   "ghost_s": 20.92,
+   "flip_vs_final": 0.0037225515116006136
+  },
+  {
+   "plate": "day",
+   "coating": "multi",
+   "tier": "draft_a",
+   "ghost_s": 4.3,
+   "flip_vs_final": 0.004795314744114876
+  },
+  {
+   "plate": "day",
+   "coating": "multi",
+   "tier": "draft_b",
+   "ghost_s": 2.98,
+   "flip_vs_final": 0.005129064433276653
+  },
+  {
+   "plate": "day",
+   "coating": "multi",
+   "tier": "draft_c",
+   "ghost_s": 2.11,
+   "flip_vs_final": 0.005375147797167301
+  },
+  {
+   "plate": "day",
+   "coating": "none",
+   "tier": "preview",
+   "ghost_s": 9.12,
+   "flip_vs_final": 0.06251104921102524
+  },
+  {
+   "plate": "day",
+   "coating": "none",
+   "tier": "draft_a",
+   "ghost_s": 5.11,
+   "flip_vs_final": 0.07238695025444031
+  },
+  {
+   "plate": "day",
+   "coating": "none",
+   "tier": "draft_b",
+   "ghost_s": 3.41,
+   "flip_vs_final": 0.07596921920776367
+  },
+  {
+   "plate": "day",
+   "coating": "none",
+   "tier": "draft_c",
+   "ghost_s": 2.72,
+   "flip_vs_final": 0.08494091033935547
+  },
+  {
+   "plate": "sunset",
+   "coating": "multi",
+   "tier": "preview",
+   "ghost_s": 9.84,
+   "flip_vs_final": 0.010264731012284756
+  },
+  {
+   "plate": "sunset",
+   "coating": "multi",
+   "tier": "draft_a",
+   "ghost_s": 5.73,
+   "flip_vs_final": 0.010957944206893444
+  },
+  {
+   "plate": "sunset",
+   "coating": "multi",
+   "tier": "draft_b",
+   "ghost_s": 3.28,
+   "flip_vs_final": 0.012726977467536926
+  },
+  {
+   "plate": "sunset",
+   "coating": "multi",
+   "tier": "draft_c",
+   "ghost_s": 2.43,
+   "flip_vs_final": 0.011734366416931152
+  },
+  {
+   "plate": "sunset",
+   "coating": "none",
+   "tier": "preview",
+   "ghost_s": 10.21,
+   "flip_vs_final": 0.06832873821258545
+  },
+  {
+   "plate": "sunset",
+   "coating": "none",
+   "tier": "draft_a",
+   "ghost_s": 5.35,
+   "flip_vs_final": 0.07347016781568527
+  },
+  {
+   "plate": "sunset",
+   "coating": "none",
+   "tier": "draft_b",
+   "ghost_s": 3.9,
+   "flip_vs_final": 0.0863720178604126
+  },
+  {
+   "plate": "sunset",
+   "coating": "none",
+   "tier": "draft_c",
+   "ghost_s": 2.88,
+   "flip_vs_final": 0.08914326876401901
+  },
+  {
+   "plate": "day",
+   "coating": "multi",
+   "tier": "draft_d",
+   "ghost_s": 1.38,
+   "flip_vs_final": 0.005096392706036568
+  },
+  {
+   "plate": "day",
+   "coating": "multi",
+   "tier": "draft_e",
+   "ghost_s": 1.04,
+   "flip_vs_final": 0.00556236831471324
+  },
+  {
+   "plate": "day",
+   "coating": "none",
+   "tier": "draft_d",
+   "ghost_s": 1.67,
+   "flip_vs_final": 0.07930096238851547
+  },
+  {
+   "plate": "day",
+   "coating": "none",
+   "tier": "draft_e",
+   "ghost_s": 1.2,
+   "flip_vs_final": 0.08383343368768692
+  },
+  {
+   "plate": "sunset",
+   "coating": "multi",
+   "tier": "draft_d",
+   "ghost_s": 1.96,
+   "flip_vs_final": 0.01148933731019497
+  },
+  {
+   "plate": "sunset",
+   "coating": "multi",
+   "tier": "draft_e",
+   "ghost_s": 1.43,
+   "flip_vs_final": 0.01198626309633255
+  },
+  {
+   "plate": "sunset",
+   "coating": "none",
+   "tier": "draft_d",
+   "ghost_s": 2.49,
+   "flip_vs_final": 0.08918186277151108
+  },
+  {
+   "plate": "sunset",
+   "coating": "none",
+   "tier": "draft_e",
+   "ghost_s": 1.62,
+   "flip_vs_final": 0.09403933584690094
+  }
+ ]
+}

@@ -1,0 +1,134 @@
+[
+ {
+  "mode": "live",
+  "size": "960x540",
+  "step": "first render (cold: lens products + ghost trace)",
+  "seconds": 8.233
+ },
+ {
+  "mode": "live",
+  "size": "960x540",
+  "step": "same settings again",
+  "seconds": 0.252
+ },
+ {
+  "mode": "live",
+  "size": "960x540",
+  "step": "flare intensity 1 -> 2",
+  "seconds": 0.281
+ },
+ {
+  "mode": "live",
+  "size": "960x540",
+  "step": "veiling glare 1 % -> 2 %",
+  "seconds": 0.357
+ },
+ {
+  "mode": "live",
+  "size": "960x540",
+  "step": "lens vignetting off",
+  "seconds": 0.267
+ },
+ {
+  "mode": "live",
+  "size": "960x540",
+  "step": "sensor noise on, ISO 800",
+  "seconds": 0.373
+ },
+ {
+  "mode": "live",
+  "size": "960x540",
+  "step": "dust 300 -> 1000",
+  "seconds": 1.135
+ },
+ {
+  "mode": "live",
+  "size": "960x540",
+  "step": "lens look: 1970s single coat",
+  "seconds": 6.84
+ },
+ {
+  "mode": "live",
+  "size": "960x540",
+  "step": "f-stop 5.6 -> 8",
+  "seconds": 7.955
+ },
+ {
+  "mode": "live",
+  "size": "960x540",
+  "step": "back to the first f-stop (cached)",
+  "seconds": 0.459
+ },
+ {
+  "mode": "live",
+  "size": "960x540",
+  "step": "lens look back to modern (cached)",
+  "seconds": 1.028
+ },
+ {
+  "mode": "live",
+  "size": "1920x1080",
+  "step": "first render (cold: lens products + ghost trace)",
+  "seconds": 7.62
+ },
+ {
+  "mode": "live",
+  "size": "1920x1080",
+  "step": "same settings again",
+  "seconds": 0.363
+ },
+ {
+  "mode": "live",
+  "size": "1920x1080",
+  "step": "flare intensity 1 -> 2",
+  "seconds": 0.425
+ },
+ {
+  "mode": "live",
+  "size": "1920x1080",
+  "step": "veiling glare 1 % -> 2 %",
+  "seconds": 0.453
+ },
+ {
+  "mode": "live",
+  "size": "1920x1080",
+  "step": "lens vignetting off",
+  "seconds": 0.258
+ },
+ {
+  "mode": "live",
+  "size": "1920x1080",
+  "step": "sensor noise on, ISO 800",
+  "seconds": 0.382
+ },
+ {
+  "mode": "live",
+  "size": "1920x1080",
+  "step": "dust 300 -> 1000",
+  "seconds": 1.049
+ },
+ {
+  "mode": "live",
+  "size": "1920x1080",
+  "step": "lens look: 1970s single coat",
+  "seconds": 6.13
+ },
+ {
+  "mode": "live",
+  "size": "1920x1080",
+  "step": "f-stop 5.6 -> 8",
+  "seconds": 9.231
+ },
+ {
+  "mode": "live",
+  "size": "1920x1080",
+  "step": "back to the first f-stop (cached)",
+  "seconds": 0.652
+ },
+ {
+  "mode": "live",
+  "size": "1920x1080",
+  "step": "lens look back to modern (cached)",
+  "seconds": 1.201
+ }
+]

@@ -51,7 +51,7 @@ def _engine():
     return blender_scene, exr_io, lenses, pipeline, presets
 
 
-def _apply_preset(self, _context):
+def _apply_preset(self, context):
     if self.preset == "CUSTOM":
         return
     from .engine import presets
@@ -62,23 +62,63 @@ def _apply_preset(self, _context):
             setattr(self, k, v)
     finally:
         self["_applying"] = False
+    _on_change(self, context)
 
 
-def _to_custom(self, _context):
+def _to_custom(self, context):
     if not self.get("_applying") and self.preset != "CUSTOM":
         self["preset"] = [i[0] for i in PRESET_ITEMS].index("CUSTOM")
+    _on_change(self, context)
+
+
+# ------------------------------------------------------------------ live update
+# Render Flare keeps the scene render (the plate) and its light sources. Changing a flare control afterwards re-flares
+# that plate instead of rendering the scene again: intensity, glare, vignetting and noise reuse the traced ghosts too
+# (well under a second); a new lens look or f-stop re-traces them. The update waits until the controls rest for
+# LIVE_DELAY_S, so dragging a slider does not queue one render per step.
+LIVE_DELAY_S = 0.3
+_LAST = {}                      # key, hdr, cam, srcs, warnings, info, seconds
+
+
+def _plate_key(scene, cam_ob):
+    r = scene.render
+    return (scene.name, cam_ob.name if cam_ob else None, scene.frame_current, r.resolution_x, r.resolution_y,
+            r.resolution_percentage)
+
+
+def _on_change(self, context):
+    if getattr(self, "live_update", False) and _LAST.get("key") is not None:
+        if bpy.app.timers.is_registered(_live_tick):
+            bpy.app.timers.unregister(_live_tick)
+        bpy.app.timers.register(_live_tick, first_interval=LIVE_DELAY_S)
+
+
+def _live_tick():
+    context = bpy.context
+    scene = context.scene
+    cam_ob, s = _camera(context)
+    if s is None or not s.enabled or _LAST.get("key") != _plate_key(scene, cam_ob):
+        return None                                     # the plate is stale (other frame, camera or size): wait for Render
+    try:
+        out, info = reflare(context, live=True)
+    except Exception as e:                              # a timer must not raise into Blender's event loop
+        _LAST["info"] = {"warnings": [f"Live update failed: {e}"]}
+        traceback.print_exc()
+        return None
+    show_image(context, out)
+    return None
 
 
 class PLF_Settings(bpy.types.PropertyGroup):
     enabled: BoolProperty(name="Physical Lens Flare", default=False)
     preset: EnumProperty(name="Lens look", items=PRESET_ITEMS, default="MODERN", update=_apply_preset,
                          description="A real lens configuration. Changing an Advanced setting switches this to Custom")
-    intensity: FloatProperty(name="Flare intensity", default=1.0, min=0.0, soft_max=4.0, max=20.0, step=10,
+    intensity: FloatProperty(name="Flare intensity", default=1.0, update=_on_change, min=0.0, soft_max=4.0, max=20.0, step=10,
                              description="Artistic: scales the ghosts and the glare veil. 1 is what the real lens makes")
-    quality: EnumProperty(name="Quality", items=QUALITY_ITEMS, default="preview")
-    use_camera_fstop: BoolProperty(name="Use camera f-stop", default=True,
+    quality: EnumProperty(name="Quality", items=QUALITY_ITEMS, default="preview", update=_on_change)
+    use_camera_fstop: BoolProperty(name="Use camera f-stop", default=True, update=_on_change,
                                    description="Take the f-stop from Depth of Field (f/5.6 if Depth of Field is off)")
-    f_number: FloatProperty(name="f-stop", default=5.6, min=1.4, max=22.0, step=10, precision=1,
+    f_number: FloatProperty(name="f-stop", default=5.6, update=_on_change, min=1.4, max=22.0, step=10, precision=1,
                             description="Aperture. Wide open (f/1.4) darkens the corners; stopped down (f/11+) gives sharp sunstars")
     coating: EnumProperty(name="Coating", items=COATING_ITEMS, default="multi", update=_to_custom)
     front_filter: EnumProperty(name="Filter", items=FILTER_ITEMS, default="none", update=_to_custom)
@@ -88,12 +128,16 @@ class PLF_Settings(bpy.types.PropertyGroup):
                                  step=10, precision=1, update=_to_custom,
                                  description="Haze of scattered light over the whole frame (ISO 9358 veiling glare index). "
                                              "Real 50 mm primes measure 0.3-3 %")
-    lens_vignetting: BoolProperty(name="Lens vignetting", default=True,
+    lens_vignetting: BoolProperty(name="Lens vignetting", default=True, update=_on_change,
                                   description="Darken the frame edges like the real lens. Turn off for wide cameras or if "
                                               "your render already has vignetting")
-    noise: BoolProperty(name="Sensor noise", default=False, description="Add the sensor's photon and read noise")
-    iso: FloatProperty(name="ISO", default=100.0, min=50.0, max=25600.0, step=10000, precision=0,
+    noise: BoolProperty(name="Sensor noise", default=False, update=_on_change, description="Add the sensor's photon and read noise")
+    iso: FloatProperty(name="ISO", default=100.0, update=_on_change, min=50.0, max=25600.0, step=10000, precision=0,
                        description="Sensor gain; only changes the image when Sensor noise is on")
+    live_update: BoolProperty(name="Live update", default=True,
+                              description="After Render Flare, changing a flare setting re-flares the same render at once, "
+                                          "as a draft at most 960 px wide (the scene is not rendered again). Render Flare "
+                                          "gives the full-size image at the chosen quality")
     output_dir: StringProperty(name="Output", subtype="DIR_PATH", default="//flare/",
                                description="Folder for Render Flare Animation (EXR + PNG per frame)")
 
@@ -114,16 +158,40 @@ def _settings_kwargs(s, scene, cam_ob, bs, lenses):
 
 
 def flare_current_frame(context, tmpdir):
-    """Render the scene's camera at the current frame and flare it -> (linear image, info)."""
+    """Render the scene's camera at the current frame, keep the plate for live updates, flare it -> (image, info)."""
+    bs, _exr, _lenses, _pipeline, _presets = _engine()
+    scene = context.scene
+    cam_ob, _s = _camera(context)
+    _LAST.clear()
+    hdr, passes = bs.render_with_sun_passes(scene, Path(tmpdir) / "plate.exr")
+    cam, srcs, warnings = bs.flare_sources(scene, sun_passes=passes, cam_ob=cam_ob)
+    _LAST.update(key=_plate_key(scene, cam_ob), hdr=hdr, cam=cam, srcs=srcs, warnings=warnings)
+    return reflare(context)
+
+
+def reflare(context, live=False):
+    """Flare the kept plate with the camera's current settings -> (image, info). live: on a <= 960 px wide binned copy
+    (pipeline.proxy), so a change to a setting shows in well under a second; Render Flare gives the full size."""
+    import dataclasses
     bs, _exr, lenses, pipeline, _presets = _engine()
     scene = context.scene
     cam_ob, s = _camera(context)
-    hdr, passes = bs.render_with_sun_passes(scene, Path(tmpdir) / "plate.exr")
-    cam, srcs, warnings = bs.flare_sources(scene, sun_passes=passes, cam_ob=cam_ob)
     kw = _settings_kwargs(s, scene, cam_ob, bs, lenses)
     fnum = kw.pop("f_number")
+    srcs = [dataclasses.replace(x, warnings=list(x.warnings)) for x in _LAST["srcs"]]   # render_flare appends warnings
+    hdr, cam = _LAST["hdr"], _LAST["cam"]
+    if live:
+        if "proxy" not in _LAST:
+            _LAST["proxy"] = pipeline.proxy(hdr, srcs, cam)
+        hdr, psrcs, cam, k = _LAST["proxy"]
+        srcs = [dataclasses.replace(x, warnings=list(x.warnings)) for x in psrcs]
+        kw["quality"] = "draft"                        # fewer rays, no edge ringing: research/speed/REPORT.md
+    t = time.perf_counter()
     out, info = pipeline.render_flare(hdr, srcs, cam, fnum, seed=scene.frame_current, **kw)
-    info["warnings"] = list(dict.fromkeys(warnings + info["warnings"]))
+    info["live_size"] = (cam.width, cam.height) if live else None
+    info["warnings"] = list(dict.fromkeys(_LAST["warnings"] + info["warnings"]))
+    info["flare_s"] = time.perf_counter() - t
+    _LAST["info"] = info
     return out, info
 
 
@@ -140,6 +208,10 @@ def show_image(context, linear):
     a[..., :3] = linear[::-1]
     img.pixels.foreach_set(a.ravel())
     img.update()
+    for win in getattr(context.window_manager, "windows", ()):
+        for area in win.screen.areas:
+            if area.type == "IMAGE_EDITOR":
+                area.tag_redraw()
     screen = getattr(context, "screen", None)
     shown = False
     for area in (screen.areas if screen else ()):
@@ -288,6 +360,15 @@ class PLF_PT_panel(bpy.types.Panel):
         row = lay.row(align=True)
         row.operator(PLF_OT_render.bl_idname, icon="RENDER_STILL")
         row.operator(PLF_OT_render_animation.bl_idname, icon="RENDER_ANIMATION", text="Animation")
+        lay.prop(s, "live_update")
+        info = _LAST.get("info")
+        if info and _LAST.get("key") == _plate_key(context.scene, context.scene.camera):
+            if "flare_s" in info:
+                size = info.get("live_size")
+                what = f"live draft {size[0]}x{size[1]}" if size else "full size"
+                lay.label(text=f"Last flare: {info['flare_s']:.2f} s ({what})", icon="TIME")
+            for w in info.get("warnings", ())[:4]:
+                lay.label(text=w[:110], icon="ERROR")
         lay.prop(s, "output_dir")
 
 

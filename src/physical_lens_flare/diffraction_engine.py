@@ -217,6 +217,16 @@ def spectral_psf(width_px, pixel_pitch_mm, f_number, efl_mm=50.0, n_wavelengths=
     (2*height-1, 2*width-1) = every offset inside the frame (square 2*width-1 when height_px is None);
     kernel_px forces a square kernel. dust: MIL-STD-1246C cleanliness level (None = clean).
     iris_sdf: (x_mm, y_mm) -> mm, negative inside, entrance-pupil space; default straight-blade n-gon, or lens_iris()."""
+    dk, ctx = diffraction_kernel(width_px, pixel_pitch_mm, f_number, efl_mm, n_wavelengths, kernel_px, height_px=height_px,
+                                 n_blades=n_blades, iris_rotation_deg=iris_rotation_deg, iris_sdf=iris_sdf,
+                                 fft_size=fft_size, oversample=oversample)
+    return add_scatter(dk, ctx, dust, roughness_nm_rms, psd_exponent=psd_exponent, return_info=return_info)
+
+
+def diffraction_kernel(width_px, pixel_pitch_mm, f_number, efl_mm=50.0, n_wavelengths=31, kernel_px=None, *,
+                       height_px=None, n_blades=9, iris_rotation_deg=90.0, iris_sdf=None, fft_size=4096, oversample=1.6):
+    """The aperture's diffraction pattern alone (near + far zone, per-channel sum 1) and what add_scatter needs.
+    -> (dk float32 (ky, kx, 3), ctx). Dust and roughness do not change it: spectral_psf = add_scatter(diffraction_kernel)."""
     if n_wavelengths < 31:
         raise ValueError("n_wavelengths must be >= 31")
     ky, kx = _shape(width_px, height_px, kernel_px)
@@ -242,17 +252,27 @@ def spectral_psf(width_px, pixel_pitch_mm, f_number, efl_mm=50.0, n_wavelengths=
     bp = boundary_profile(sdf, 0.8 * d)
     yk, xk = np.ogrid[-cy:ky - cy, -cx:kx - cx]
     r_px = np.hypot(xk, yk)
-    log_r = np.log(np.maximum(r_px, 0.5))
     far = far_zone((ky, kx), 0.75 * r_n, bp, efl_mm, p) * _smooth((r_px - 0.75 * r_n) / (0.25 * r_n)).astype(np.float32)
     lam_c = (wgt * wl[:, None]).sum(0) * 1e-6
     for ch in range(3):
         dk[..., ch] += far * np.float32(lam_c[ch])
     del far
     dk /= dk.sum((0, 1), keepdims=True, dtype=np.float64).astype(np.float32)
+    ctx = dict(cy=cy, cx=cx, p=p, efl_mm=efl_mm, wl=wl, wgt=wgt,
+               info={"R_near_px": r_n, "aperture_area_mm2": bp["area"], "perimeter_mm": bp["perimeter"]})
+    return dk, ctx
+
+
+def add_scatter(dk, ctx, dust=300.0, roughness_nm_rms=1.5, *, psd_exponent=2.5, return_info=False):
+    """Diffraction kernel + isotropic surface scatter (roughness) and dust scatter -> the PSF (per-channel sum 1)."""
+    ky, kx = dk.shape[:2]
+    cy, cx, p, efl_mm, wl, wgt = (ctx[k] for k in ("cy", "cx", "p", "efl_mm", "wl", "wgt"))
+    yk, xk = np.ogrid[-cy:ky - cy, -cx:kx - cx]
+    log_r = np.log(np.maximum(np.hypot(xk, yk), 0.5))
     # isotropic scatter (energy per pixel), per channel
     r_grid = np.geomspace(0.5, math.hypot(cy, cx) + 1, 500)
     sc = np.zeros((ky, kx, 3), np.float32)
-    info = {"R_near_px": r_n, "aperture_area_mm2": bp["area"], "perimeter_mm": bp["perimeter"]}
+    info = dict(ctx["info"])
     for name, on in (("roughness", bool(roughness_nm_rms)), ("dust", dust is not None)):
         if not on:
             continue
